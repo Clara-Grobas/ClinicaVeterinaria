@@ -14,6 +14,6 @@ public class PruebasEspecie {
     }
 
     private static void comprobar(String prueba, boolean correcto) {
-        System.out.println((correcto ? "Correcto: " : "ERROR: ") + prueba);
+        IO.println((correcto ? "Correcto: " : "ERROR: ") + prueba);
     }
 }
