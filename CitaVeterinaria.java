@@ -48,6 +48,16 @@ public abstract class CitaVeterinaria extends Cita{
             throw new ClinicaException("La cita esta fuera del horario");
         }
 
+        if (this instanceof Cirugia) {
+            if (getDuracion() < 30 || getDuracion() > 240) {
+                throw new ClinicaException("La duracion de la cirugia no es valida");
+            }
+
+            if (getFin().isAfter(LocalTime.of(14, 0))) {
+                throw new ClinicaException("La cirugia debe terminar antes de las 14:00");
+            }
+        }
+
         if (getFecha().isBefore(hoy) || (getFecha().equals(hoy) && getInicio().isBefore(ahora))) {
             throw new ClinicaException("No se pueden programar citas en el pasado");
         }
