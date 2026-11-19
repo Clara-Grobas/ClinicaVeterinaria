@@ -27,7 +27,6 @@ public class PruebaConsulta {
 
             // CAMBIO DE HORA
             Consulta consultaNueva = consulta.conInicio(LocalTime.of(12, 0));
-
             comprobar("Nueva consulta empieza a las 12:00", consultaNueva.getInicio().equals(LocalTime.of(12, 0)));
             comprobar("Consulta original sigue a las 10:00", consulta.getInicio().equals(LocalTime.of(10, 0)));
             comprobar("Nueva consulta conserva la mascota", consultaNueva.getMascota() == perro);
