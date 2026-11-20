@@ -1,7 +1,17 @@
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+/**
+ * Clase para probar el funcionamiento de las cirugias veterinarias.
+ * Comprueba el precio, la duracion, los datos y las normas de las cirugias.
+ */
 public class PruebaCirugia {
+
+    /**
+     * Ejecuta las pruebas de la clase Cirugia.
+     *
+     * @param args argumentos del programa
+     */
     public static void main(String[] args) {
         try {
             Mascota perro = new Mascota("M01", "Toby", "Ana", Especie.PERRO, LocalDate.of(2020, 5, 10), 28000);
@@ -107,6 +117,12 @@ public class PruebaCirugia {
         }
     }
 
+    /**
+     * Muestra si una prueba se ha realizado correctamente.
+     *
+     * @param prueba nombre de la prueba
+     * @param correcto indica si la prueba es correcta
+     */
     private static void comprobar(String prueba, boolean correcto) {
         IO.println((correcto ? "Correcto: " : "ERROR: ") + prueba);
     }
