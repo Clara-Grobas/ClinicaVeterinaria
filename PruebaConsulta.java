@@ -1,8 +1,17 @@
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+/**
+ * Clase para probar el funcionamiento de las consultas veterinarias.
+ * Comprueba la duracion, el precio, la especialidad y los datos de las consultas.
+ */
 public class PruebaConsulta {
 
+    /**
+     * Ejecuta las pruebas de la clase Consulta.
+     *
+     * @param args argumentos del programa
+     */
     public static void main(String[] args) {
         try {
             // CONSULTA DE PERRO
@@ -75,6 +84,12 @@ public class PruebaConsulta {
         }
     }
 
+    /**
+     * Muestra si una prueba se ha realizado correctamente.
+     *
+     * @param prueba nombre de la prueba
+     * @param correcto indica si la prueba es correcta
+     */
     private static void comprobar(String prueba, boolean correcto) {
         IO.println((correcto ? "Correcto: " : "ERROR: ") + prueba);
     }
