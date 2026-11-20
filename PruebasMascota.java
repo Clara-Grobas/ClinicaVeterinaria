@@ -1,7 +1,14 @@
 import java.time.LocalDate;
 
+/**
+ * Pruebas de la clase Mascota.
+ * Comprueba los datos que devuelve, el calculo de la edad (incluidos el dia
+ * antes y el dia del cumpleaños) y que rechaza los datos no validos.
+ * Cada comprobacion imprime "Correcto" o "ERROR".
+ */
 public class PruebasMascota {
 
+    /** Ejecuta todas las pruebas de Mascota. */
     public static void main(String[] args) {
         try {
             LocalDate nacimiento = LocalDate.of(2020, 3, 15);
@@ -51,6 +58,16 @@ public class PruebasMascota {
         }
     }
 
+    /**
+     * Comprueba que crear una mascota con esos datos lanza ArgumentoException.
+     * @param prueba descripcion del caso que se prueba
+     * @param id identificador de la mascota
+     * @param nombre nombre de la mascota
+     * @param propietario nombre del propietario
+     * @param especie especie de la mascota
+     * @param nacimiento fecha de nacimiento
+     * @param peso peso en gramos
+     */
     private static void probarInvalida(String prueba, String id, String nombre, String propietario,
                                        Especie especie, LocalDate nacimiento, int peso) {
         try {
@@ -61,6 +78,11 @@ public class PruebasMascota {
         }
     }
 
+    /**
+     * Imprime el resultado de una comprobacion.
+     * @param prueba descripcion de lo que se comprueba
+     * @param correcto true si la comprobacion se cumple
+     */
     private static void comprobar(String prueba, boolean correcto) {
         IO.println((correcto ? "Correcto: " : "ERROR: ") + prueba);
     }

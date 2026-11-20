@@ -1,7 +1,14 @@
 import java.time.LocalTime;
 
+/**
+ * Pruebas de la clase Veterinario.
+ * Comprueba sus datos, que su agenda tiene el horario de la clinica (9:00 a
+ * 20:00), la regla de especialidades de puedeAtender y los datos no validos.
+ * Cada comprobacion imprime "Correcto" o "ERROR".
+ */
 public class PruebasVeterinario {
 
+    /** Ejecuta todas las pruebas de Veterinario. */
     public static void main(String[] args) {
         try {
             Veterinario general = new Veterinario("V1", "Laura Martín", Especialidad.GENERAL);
@@ -52,6 +59,13 @@ public class PruebasVeterinario {
         }
     }
 
+    /**
+     * Comprueba que crear un veterinario con esos datos lanza ArgumentoException.
+     * @param prueba descripcion del caso que se prueba
+     * @param codigo codigo del veterinario
+     * @param nombre nombre del veterinario
+     * @param especialidad especialidad del veterinario
+     */
     private static void probarInvalido(String prueba, String codigo, String nombre, Especialidad especialidad) {
         try {
             new Veterinario(codigo, nombre, especialidad);
@@ -61,6 +75,11 @@ public class PruebasVeterinario {
         }
     }
 
+    /**
+     * Imprime el resultado de una comprobacion.
+     * @param prueba descripcion de lo que se comprueba
+     * @param correcto true si la comprobacion se cumple
+     */
     private static void comprobar(String prueba, boolean correcto) {
         IO.println((correcto ? "Correcto: " : "ERROR: ") + prueba);
     }
