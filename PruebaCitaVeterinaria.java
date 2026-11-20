@@ -1,7 +1,17 @@
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+/**
+ * Clase para probar el funcionamiento de las citas veterinarias.
+ * Comprueba las normas, los ingresos y el polimorfismo.
+ */
 public class PruebaCitaVeterinaria {
+
+    /**
+     * Ejecuta las pruebas de las citas veterinarias.
+     *
+     * @param args argumentos del programa
+     */
     public static void main(String[] args) {
         try {
             LocalDate hoy = LocalDate.of(2026, 11, 19);
@@ -102,6 +112,12 @@ public class PruebaCitaVeterinaria {
         }
     }
 
+    /**
+     * Muestra si una prueba se ha realizado correctamente.
+     *
+     * @param prueba nombre de la prueba
+     * @param correcto indica si la prueba es correcta
+     */
     private static void comprobar(String prueba, boolean correcto) {
         IO.println((correcto ? "Correcto: " : "ERROR: ") + prueba);
     }
