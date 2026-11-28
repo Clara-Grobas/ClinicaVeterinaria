@@ -199,5 +199,28 @@ public class PruebasClinicaNormas {
         } catch (ClinicaException e) {
             comprobar("Mascota duplicada", clinica.getMascotas().size() == 4);
         }
+
+        clinica.getVeterinarios().clear();
+        clinica.getMascotas().clear();
+
+        comprobar("Copia de veterinarios",
+                clinica.getVeterinarios().size() == 3);
+
+        comprobar("Copia de mascotas",
+                clinica.getMascotas().size() == 4);
+
+        CitaVeterinaria antigua = new Consulta(toby, v1, LocalDate.of(2026, 10, 15),
+                LocalTime.of(10, 0), "Revision");
+
+        antigua.terminar(Resultado.ATENDIDA, "Bien");
+
+        clinica.addHistorial(antigua);
+
+        comprobar("Alta directa en historial",
+                clinica.getHistorial().size() == 1 && clinica.getHistorial().get(0) == antigua);
+
+        clinica.getHistorial().clear();
+
+        comprobar("Copia del historial", clinica.getHistorial().size() == 1);
     }
 }
