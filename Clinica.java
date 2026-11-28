@@ -45,4 +45,16 @@ public class Clinica {
 
         return fecha.getDayOfWeek() != DayOfWeek.SUNDAY;
     }
+
+    public Veterinario buscarVeterinario(String codigo) {
+
+        for (Veterinario v : veterinarios) {
+
+            if (v.getCodigo().equalsIgnoreCase(codigo)) {
+                return v;
+            }
+        }
+
+        return null;
+    }
 }
