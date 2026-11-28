@@ -255,12 +255,11 @@ public class Clinica {
      * @param idMascota identificador de la mascota
      * @param fecha fecha de la cita
      * @param ahora fecha y hora actuales
-     * @param notas notas de la consulta
      * @return cita atendida
      * @throws ClinicaException si no se puede atender
      */
-    public CitaVeterinaria atender(String codigoVet, String idMascota, LocalDate fecha, LocalDateTime ahora, String notas) throws ClinicaException {
-        return finalizar(codigoVet, idMascota, fecha, ahora, Resultado.ATENDIDA, notas);
+    public CitaVeterinaria atender(String codigoVet, String idMascota, LocalDate fecha, LocalDateTime ahora) throws ClinicaException {
+        return finalizar(codigoVet, idMascota, fecha, ahora, Resultado.ATENDIDA, "");
     }
 
     /**
