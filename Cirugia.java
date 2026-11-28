@@ -1,89 +1,66 @@
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 
-/**
- * Clase que representa una cirugia veterinaria.
- * Guarda la intervencion y calcula el precio de la operacion.
- */
-public class Cirugia extends CitaVeterinaria{
+/** Cirugia veterinaria con normas de programacion adicionales. */
+public class Cirugia extends CitaVeterinaria {
     public static final int PRECIO_HORA = 9000;
     public static final int ANESTESIA_POR_KG = 150;
+    public static final LocalTime FIN_MANANA = LocalTime.of(14, 0);
+    public static final int DURACION_MINIMA = 30;
+    public static final int DURACION_MAXIMA = 240;
 
     private final String intervencion;
 
     /**
-     * Constructor de una cirugia veterinaria.
-     *
-     * @param cliente nombre del cliente
-     * @param fecha fecha de la cirugia
-     * @param inicio hora de inicio
-     * @param duracion duracion en minutos
-     * @param mascota mascota que sera operada
-     * @param veterinario veterinario encargado
-     * @param intervencion nombre de la intervencion
-     * @throws ArgumentoException si algun dato no es valido
+     * @throws ArgumentoException si los datos de la cirugia no son validos
      */
-    public Cirugia(String cliente, LocalDate fecha, LocalTime inicio, int duracion, Mascota mascota, Veterinario veterinario, String intervencion) throws ArgumentoException {
-        super(cliente, fecha, inicio, duracion, mascota, veterinario);
-
+    public Cirugia(Mascota mascota, Veterinario veterinario, LocalDate fecha,
+                   LocalTime inicio, int duracion, String intervencion)
+            throws ArgumentoException {
+        super(mascota, veterinario, fecha, inicio, duracion);
         if (intervencion == null || intervencion.isBlank()) {
             throw new ArgumentoException("Intervencion no valida");
         }
-
         this.intervencion = intervencion;
     }
 
-    /**
-     * Devuelve la especialidad necesaria para realizar la cirugia.
-     *
-     * @return especialidad CIRUGIA
-     */
-    @Override
-    public Especialidad especialidadRequerida() {
-        return Especialidad.CIRUGIA;
-    }
+    public String getIntervencion() { return intervencion; }
 
-    /**
-     * Calcula el precio de la cirugia segun su duracion
-     * y el peso de la mascota.
-     *
-     * @return precio de la cirugia en centimos
-     */
+    @Override
+    public Especialidad especialidadRequerida() { return Especialidad.CIRUGIA; }
+
     @Override
     public int precio() {
-        return PRECIO_HORA * getDuracion() / 60 + ANESTESIA_POR_KG * getMascota().getPeso() / 1000;
+        return PRECIO_HORA * getDuracion() / 60
+                + ANESTESIA_POR_KG * getMascota().getPeso() / 1000;
     }
 
-    /**
-     * Devuelve el tipo de cita.
-     *
-     * @return texto Cirugia
-     */
     @Override
-    public String getTipo() {
-        return "Cirugia";
-    }
+    public String getTipo() { return "Cirugia"; }
 
-    /**
-     * Devuelve el nombre de la intervencion.
-     *
-     * @return descripcion de la intervencion
-     */
     @Override
-    public String descripcion() {
-        return intervencion;
+    public String descripcion() { return intervencion; }
+
+    /** La cirugia debe pedirse el dia anterior, acabar antes de las 14 y durar tramos de 30. */
+    @Override
+    protected void comprobarNormasPropias(LocalDateTime ahora) throws ClinicaException {
+        if (!getFecha().isAfter(ahora.toLocalDate())) {
+            throw new ClinicaException("La cirugia debe programarse al menos el dia anterior");
+        }
+        if (getFin().isAfter(FIN_MANANA)) {
+            throw new ClinicaException("La cirugia debe terminar antes de las 14:00");
+        }
+        if (getDuracion() < DURACION_MINIMA
+                || getDuracion() > DURACION_MAXIMA
+                || getDuracion() % 30 != 0) {
+            throw new ClinicaException("La duracion de la cirugia debe ser de 30 a 240 en tramos de 30");
+        }
     }
 
-    /**
-     * Crea una nueva cirugia con otra hora de inicio.
-     * Mantiene los demas datos de la cirugia original.
-     *
-     * @param nuevoInicio nueva hora de inicio
-     * @return nueva cirugia con la hora modificada
-     * @throws ArgumentoException si la nueva hora no es valida
-     */
     @Override
     public Cirugia conInicio(LocalTime nuevoInicio) throws ArgumentoException {
-        return new Cirugia(getCliente(), getFecha(), nuevoInicio, getDuracion(), getMascota(), getVeterinario(), intervencion);
+        return new Cirugia(getMascota(), getVeterinario(), getFecha(),
+                nuevoInicio, getDuracion(), intervencion);
     }
 }
