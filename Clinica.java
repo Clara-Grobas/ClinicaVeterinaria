@@ -115,4 +115,46 @@ public class Clinica {
     public ArrayList<CitaVeterinaria> getHistorial() {
         return new ArrayList<>(historial);
     }
+
+    public void programar(CitaVeterinaria cita, LocalDateTime ahora)
+            throws ClinicaException {
+
+        // 1. Comprobar argumentos
+        if (cita == null || ahora == null) {
+            throw new ClinicaException(
+                    "Cita o fecha actual no valida");
+        }
+
+        Veterinario v = cita.getVeterinario();
+        Mascota m = cita.getMascota();
+
+        // 2. Comprobar que el veterinario pertenece a la clinica
+        if (buscarVeterinario(v.getCodigo()) != v) {
+            throw new ClinicaException(
+                    "El veterinario no pertenece a la clinica");
+        }
+
+        // 3. Comprobar que la mascota pertenece a la clinica
+        if (buscarMascota(m.getId()) != m) {
+            throw new ClinicaException(
+                    "La mascota no pertenece a la clinica");
+        }
+
+        // 4. Comprobar que la cita esta pendiente
+        if (cita.getResultado() != null) {
+            throw new ClinicaException(
+                    "La cita ya esta terminada");
+        }
+
+        // 5. Comprobar las normas
+        cita.comprobarNormas(ahora);
+
+        // 6. Reservar la cita
+        try {
+            v.getAgenda().reservar(cita);
+
+        } catch (ArgumentoException e) {
+            throw new ClinicaException(e.getMessage());
+        }
+    }
 }
