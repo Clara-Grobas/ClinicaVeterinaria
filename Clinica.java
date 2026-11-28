@@ -32,4 +32,17 @@ public class Clinica {
         this.historial = new ArrayList<>();
     }
 
+    public String getNombre() {
+        return nombre;
+    }
+
+    public static boolean abre(LocalDate fecha)
+            throws ArgumentoException {
+
+        if (fecha == null) {
+            throw new ArgumentoException("Fecha no valida");
+        }
+
+        return fecha.getDayOfWeek() != DayOfWeek.SUNDAY;
+    }
 }
