@@ -57,4 +57,30 @@ public class Clinica {
 
         return null;
     }
+
+    public Mascota buscarMascota(String id) {
+
+        for (Mascota m : mascotas) {
+
+            if (m.getId().equalsIgnoreCase(id)) {
+                return m;
+            }
+        }
+
+        return null;
+    }
+
+    public void addVeterinario(Veterinario v)
+            throws ArgumentoException, ClinicaException {
+
+        if (v == null) {
+            throw new ArgumentoException("Veterinario no valido");
+        }
+
+        if (buscarVeterinario(v.getCodigo()) != null) {
+            throw new ClinicaException("Ya existe un veterinario con ese codigo");
+        }
+
+        veterinarios.add(v);
+    }
 }
