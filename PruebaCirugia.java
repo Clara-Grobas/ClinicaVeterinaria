@@ -1,5 +1,6 @@
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.LocalDateTime;
 
 /**
  * Clase para probar el funcionamiento de las cirugias veterinarias.
@@ -16,7 +17,7 @@ public class PruebaCirugia {
         try {
             Mascota perro = new Mascota("M01", "Toby", "Ana", Especie.PERRO, LocalDate.of(2020, 5, 10), 28000);
             Veterinario veterinario = new Veterinario("V01", "Carlos", Especialidad.CIRUGIA);
-            Cirugia cirugia = new Cirugia("Ana", LocalDate.of(2026, 11, 23), LocalTime.of(10, 0), 120, perro, veterinario, "Esterilizacion");
+            Cirugia cirugia = new Cirugia(perro, veterinario, LocalDate.of(2026, 11, 23), LocalTime.of(10, 0), 120, "Esterilizacion");
             comprobar("Precio cirugia de 120 minutos y 28 kg: 22200 centimos", cirugia.precio() == 22200);
 
             comprobar("Duracion de la cirugia: 120 minutos", cirugia.getDuracion() == 120);
@@ -36,7 +37,7 @@ public class PruebaCirugia {
 
             //Prueba intervención vacía
             try {
-                new Cirugia("Ana", LocalDate.of(2026, 11, 23), LocalTime.of(10, 0), 120, perro, veterinario, "");
+                new Cirugia(perro, veterinario, LocalDate.of(2026, 11, 23), LocalTime.of(10, 0), 120, "");
                 comprobar("No permite intervencion vacia", false);
 
             } catch (ArgumentoException e) {
@@ -45,7 +46,7 @@ public class PruebaCirugia {
 
             //Prueba intervención null
             try {
-                new Cirugia("Ana", LocalDate.of(2026, 11, 23), LocalTime.of(10, 0), 120, perro, veterinario, null);
+                new Cirugia(perro, veterinario, LocalDate.of(2026, 11, 23), LocalTime.of(10, 0), 120, null);
                 comprobar("No permite intervencion null", false);
 
             } catch (ArgumentoException e) {
@@ -54,7 +55,7 @@ public class PruebaCirugia {
 
             //Prueba mascota null
             try {
-                new Cirugia("Ana", LocalDate.of(2026, 11, 23), LocalTime.of(10, 0), 120, null, veterinario, "Esterilizacion");
+                new Cirugia(null, veterinario, LocalDate.of(2026, 11, 23), LocalTime.of(10, 0), 120, "Esterilizacion");
                 comprobar("No permite mascota null", false);
 
             } catch (ArgumentoException e) {
@@ -63,7 +64,7 @@ public class PruebaCirugia {
 
             //Prueba veterinario null
             try {
-                new Cirugia("Ana", LocalDate.of(2026, 11, 23), LocalTime.of(10, 0), 120, perro, null, "Esterilizacion");
+                new Cirugia(perro, null, LocalDate.of(2026, 11, 23), LocalTime.of(10, 0), 120, "Esterilizacion");
                 comprobar("No permite veterinario null", false);
 
             } catch (ArgumentoException e) {
@@ -72,8 +73,8 @@ public class PruebaCirugia {
 
             //Prueba tiempo mínimo
             try {
-                Cirugia cirugiaCorta = new Cirugia("Ana", LocalDate.of(2026, 11, 23), LocalTime.of(10, 0), 20, perro, veterinario, "Esterilizacion");
-                cirugiaCorta.comprobarNormas(LocalDate.of(2026, 11, 19), LocalTime.of(10, 0));
+                Cirugia cirugiaCorta = new Cirugia(perro, veterinario, LocalDate.of(2026, 11, 23), LocalTime.of(10, 0), 20, "Esterilizacion");
+                cirugiaCorta.comprobarNormas(LocalDateTime.of(2026, 11, 19, 10, 0));
                 comprobar("No permite cirugia de 20 minutos", false);
 
             } catch (ClinicaException e) {
@@ -82,8 +83,8 @@ public class PruebaCirugia {
 
             //Prueba tiempo máximo
             try {
-                Cirugia cirugiaLarga = new Cirugia("Ana", LocalDate.of(2026, 11, 23), LocalTime.of(9, 0), 250, perro, veterinario, "Esterilizacion");
-                cirugiaLarga.comprobarNormas(LocalDate.of(2026, 11, 19), LocalTime.of(10, 0));
+                Cirugia cirugiaLarga = new Cirugia(perro, veterinario, LocalDate.of(2026, 11, 23), LocalTime.of(9, 0), 250, "Esterilizacion");
+                cirugiaLarga.comprobarNormas(LocalDateTime.of(2026, 11, 19, 10, 0));
                 comprobar("No permite cirugia de 250 minutos", false);
 
             } catch (ClinicaException e) {
@@ -92,8 +93,8 @@ public class PruebaCirugia {
 
             //Prueba hora máxima
             try {
-                Cirugia cirugiaTarde = new Cirugia("Ana", LocalDate.of(2026, 11, 23), LocalTime.of(13, 0), 120, perro, veterinario, "Esterilizacion");
-                cirugiaTarde.comprobarNormas(LocalDate.of(2026, 11, 19), LocalTime.of(10, 0));
+                Cirugia cirugiaTarde = new Cirugia(perro, veterinario, LocalDate.of(2026, 11, 23), LocalTime.of(13, 0), 120, "Esterilizacion");
+                cirugiaTarde.comprobarNormas(LocalDateTime.of(2026, 11, 19, 10, 0));
                 comprobar("No permite cirugia que termina a las 15:00", false);
 
             } catch (ClinicaException e) {
@@ -108,12 +109,12 @@ public class PruebaCirugia {
                 comprobar("Cirugia terminada como atendida", cirugia.getResultado() == Resultado.ATENDIDA);
                 comprobar("Cirugia atendida genera 22200 centimos", cirugia.ingreso() == 22200);
 
-            } catch (ClinicaException e) {
-                IO.println("ERROR al terminar la cirugia: " + e.getMessage());
+            } catch (ArgumentoException e) {
+                System.out.println("ERROR al terminar la cirugia: " + e.getMessage());
             }
 
         } catch (ArgumentoException e) {
-            IO.println("ERROR al crear la cirugia: " + e.getMessage());
+            System.out.println("ERROR al crear la cirugia: " + e.getMessage());
         }
     }
 
@@ -124,6 +125,6 @@ public class PruebaCirugia {
      * @param correcto indica si la prueba es correcta
      */
     private static void comprobar(String prueba, boolean correcto) {
-        IO.println((correcto ? "Correcto: " : "ERROR: ") + prueba);
+        System.out.println((correcto ? "Correcto: " : "ERROR: ") + prueba);
     }
 }
