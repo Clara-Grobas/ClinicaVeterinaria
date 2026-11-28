@@ -160,5 +160,44 @@ public class PruebasClinicaNormas {
         clinica.addMascota(misi);
         clinica.addMascota(kiwi);
         clinica.addMascota(luna);
+
+        comprobar("Altas de veterinarios",
+                clinica.getVeterinarios().size() == 3);
+
+        comprobar("Altas de mascotas",
+                clinica.getMascotas().size() == 4);
+
+        comprobar("Busqueda veterinario sin mayusculas",
+                clinica.buscarVeterinario("v1") == v1);
+
+        comprobar("Busqueda mascota sin mayusculas",
+                clinica.buscarMascota("m001") == toby);
+
+        comprobar("Veterinario inexistente",
+                clinica.buscarVeterinario("V99") == null);
+
+        comprobar("Mascota inexistente",
+                clinica.buscarMascota("M999") == null);
+
+        try {
+            clinica.addVeterinario(
+                    new Veterinario("v1", "Otro",
+                            Especialidad.GENERAL));
+            comprobar("Veterinario duplicado", false);
+
+        } catch (ClinicaException e) {
+            comprobar("Veterinario duplicado", clinica.getVeterinarios().size() == 3);
+        }
+
+        try {
+            clinica.addMascota(
+                    new Mascota("m001", "Otro", "Ana", Especie.PERRO,
+                            LocalDate.of(2020, 1, 1), 1000));
+
+            comprobar("Mascota duplicada", false);
+
+        } catch (ClinicaException e) {
+            comprobar("Mascota duplicada", clinica.getMascotas().size() == 4);
+        }
     }
 }
