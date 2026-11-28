@@ -83,4 +83,24 @@ public class Clinica {
 
         veterinarios.add(v);
     }
+
+    public void addMascota(Mascota m)
+            throws ArgumentoException, ClinicaException {
+
+        if (m == null) {
+            throw new ArgumentoException(
+                    "Mascota no valida");
+        }
+
+        if (buscarMascota(m.getId()) != null) {
+            throw new ClinicaException(
+                    "Ya existe una mascota con ese identificador");
+        }
+
+        mascotas.add(m);
+    }
+
+    public void addHistorial(CitaVeterinaria c) {
+        historial.add(c);
+    }
 }
