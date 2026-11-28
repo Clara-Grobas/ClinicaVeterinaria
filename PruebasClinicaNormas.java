@@ -115,4 +115,50 @@ public class PruebasClinicaNormas {
         // 9. Mostramos el resultado de la comprobacion.
         comprobar(prueba + " - estado intacto", igual);
     }
+
+    public static void main(String[] args)
+            throws ArgumentoException, ClinicaException {
+
+        LocalDateTime ahora =
+                LocalDateTime.of(2026, 10, 16, 10, 0);
+
+        LocalDate lunes =
+                LocalDate.of(2026, 10, 19);
+
+        LocalDate martes = lunes.plusDays(1);
+        LocalDate miercoles = lunes.plusDays(2);
+        LocalDate jueves = lunes.plusDays(3);
+        LocalDate viernes = lunes.plusDays(4);
+        LocalDate sabado = lunes.plusDays(5);
+        LocalDate domingo = lunes.minusDays(1);
+
+        Clinica clinica = new Clinica("Clinica Veterinaria");
+
+        Veterinario v1 = new Veterinario("V1", "Laura Martín", Especialidad.GENERAL);
+
+        Veterinario v2 = new Veterinario("V2", "Pablo Ortega", Especialidad.CIRUGIA);
+
+        Veterinario v3 = new Veterinario("V3", "Elena Sanz", Especialidad.EXOTICOS);
+
+        Mascota toby = new Mascota("M001", "Toby", "Ana García", Especie.PERRO,
+                LocalDate.of(2020, 3, 15), 28000);
+
+        Mascota misi = new Mascota("M002", "Misi", "Bruno López", Especie.GATO,
+                LocalDate.of(2022, 6, 1), 4000);
+
+        Mascota kiwi = new Mascota("M003", "Kiwi", "Carla Ruiz", Especie.EXOTICO,
+                LocalDate.of(2024, 1, 10), 1800);
+
+        Mascota luna = new Mascota("M004", "Luna", "Diego Martín", Especie.PERRO,
+                LocalDate.of(2025, 2, 20), 8000);
+
+        clinica.addVeterinario(v1);
+        clinica.addVeterinario(v2);
+        clinica.addVeterinario(v3);
+
+        clinica.addMascota(toby);
+        clinica.addMascota(misi);
+        clinica.addMascota(kiwi);
+        clinica.addMascota(luna);
+    }
 }
