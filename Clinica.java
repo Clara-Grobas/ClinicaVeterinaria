@@ -103,4 +103,16 @@ public class Clinica {
     public void addHistorial(CitaVeterinaria c) {
         historial.add(c);
     }
+
+    public ArrayList<Veterinario> getVeterinarios() {
+        return new ArrayList<>(veterinarios);
+    }
+
+    public ArrayList<Mascota> getMascotas() {
+        return new ArrayList<>(mascotas);
+    }
+
+    public ArrayList<CitaVeterinaria> getHistorial() {
+        return new ArrayList<>(historial);
+    }
 }
