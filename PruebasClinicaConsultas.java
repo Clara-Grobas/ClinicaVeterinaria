@@ -126,7 +126,7 @@ public class PruebasClinicaConsultas {
         comprobar("Las listas devueltas son independientes", e.clinica.citasEntre(D1, D3).size() == 4 && e.clinica.citasDe("M01").size() == 2);
 
         comprobar("Historial inicialmente vacio", e.clinica.historialEntre(D1, D3).isEmpty());
-        e.clinica.atender("V01", "M01", D1, LocalDateTime.of(D1, LocalTime.of(9, 0)));
+        e.clinica.atender("V01", "M01", D1,"Revision realizada", LocalDateTime.of(D1, LocalTime.of(9, 0)));
         e.clinica.cancelar("V02", "M01", D2, LocalDateTime.of(D1, LocalTime.of(12, 0)));
         comprobar("Las citas terminadas desaparecen de las pendientes", e.clinica.citasEntre(D1, D3).size() == 2 && e.clinica.citasDe("M01").isEmpty());
         comprobar("Historial contiene atendida y cancelada", e.clinica.historialEntre(D1, D3).size() == 2);
