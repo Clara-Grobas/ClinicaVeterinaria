@@ -1,7 +1,9 @@
 import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 
 /**
  * Guarda y carga los datos de la clinica y escribe el informe de actividad.
@@ -34,5 +36,59 @@ public class GestorFicheros {
             salida.writeObject(clinica.getMascotas());
             salida.writeObject(clinica.getHistorial());
         }
+    }
+
+    /**
+     * Carga una clinica desde el fichero clinica.dat del directorio indicado,
+     * con un unico flujo y en el mismo orden en que se guardo.
+     * @param nombre el nombre de la clinica
+     * @param directorio el directorio donde esta el fichero
+     * @return la clinica reconstruida
+     * @throws ArgumentoException si algun argumento no es valido
+     * @throws ClinicaException si el fichero no contiene una clinica
+     * @throws IOException si hay un error de entrada/salida
+     */
+    public static Clinica cargar(String nombre, Path directorio)
+            throws ArgumentoException, ClinicaException, IOException {
+        if (nombre == null || nombre.isBlank() || directorio == null) {
+            throw new ArgumentoException("Datos no validos");
+        }
+        Object veterinarios;
+        Object mascotas;
+        Object historial;
+        try (ObjectInputStream entrada = new ObjectInputStream(
+                Files.newInputStream(directorio.resolve(FICHERO)))) {
+            veterinarios = entrada.readObject();
+            mascotas = entrada.readObject();
+            historial = entrada.readObject();
+        } catch (ClassNotFoundException e) {
+            throw new ClinicaException("El fichero de datos no contiene una clinica");
+        }
+        if (!(veterinarios instanceof ArrayList<?> listaVeterinarios)
+                || !(mascotas instanceof ArrayList<?> listaMascotas)
+                || !(historial instanceof ArrayList<?> listaHistorial)) {
+            throw new ClinicaException("El fichero de datos no contiene una clinica");
+        }
+
+        Clinica clinica = new Clinica(nombre);
+        for (Object objeto : listaVeterinarios) {
+            if (!(objeto instanceof Veterinario veterinario)) {
+                throw new ClinicaException("El fichero de datos no contiene una clinica");
+            }
+            clinica.addVeterinario(veterinario);
+        }
+        for (Object objeto : listaMascotas) {
+            if (!(objeto instanceof Mascota mascota)) {
+                throw new ClinicaException("El fichero de datos no contiene una clinica");
+            }
+            clinica.addMascota(mascota);
+        }
+        for (Object objeto : listaHistorial) {
+            if (!(objeto instanceof CitaVeterinaria cita)) {
+                throw new ClinicaException("El fichero de datos no contiene una clinica");
+            }
+            clinica.addHistorial(cita);
+        }
+        return clinica;
     }
 }
