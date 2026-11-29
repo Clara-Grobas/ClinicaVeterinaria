@@ -9,7 +9,6 @@ public class PruebasClinicaNormas {
 
     private static void comprobar(String prueba, boolean condicion) {
         total++;
-
         if (condicion) {
             correctas++;
             System.out.println("OK: " + prueba);
@@ -18,26 +17,20 @@ public class PruebasClinicaNormas {
         }
     }
 
-    private static void valida(String prueba, Clinica clinica, CitaVeterinaria cita, LocalDateTime ahora)
-            throws ArgumentoException {
+    private static void valida(String prueba, Clinica clinica, CitaVeterinaria cita, LocalDateTime ahora) throws ArgumentoException {
 
         Agenda agenda = cita.getVeterinario().getAgenda();
         int antes = agenda.getNumCitas();
 
         try {
             clinica.programar(cita, ahora);
-
-            comprobar(prueba,
-                    agenda.getNumCitas() == antes + 1 && agenda.getCitaDe(
-                            cita.getCliente(), cita.getFecha()) == cita
-                            && cita.getResultado() == null);
+            comprobar(prueba, agenda.getNumCitas() == antes + 1 && agenda.getCitaDe(cita.getCliente(), cita.getFecha()) == cita && cita.getResultado() == null);
 
         } catch (ClinicaException e) {
             comprobar(prueba + ": " + e.getMessage(), false);
         }
     }
-    private static void invalida(String prueba, Clinica clinica, CitaVeterinaria cita, LocalDateTime ahora)
-            throws ArgumentoException{
+    private static void invalida(String prueba, Clinica clinica, CitaVeterinaria cita, LocalDateTime ahora) throws ArgumentoException{
         // 1. Guardamos el estado inicial de la clinica.
         ArrayList<Veterinario> vets = clinica.getVeterinarios();
         ArrayList<Mascota> mascotas = clinica.getMascotas();
@@ -59,7 +52,6 @@ public class PruebasClinicaNormas {
         ArrayList<ArrayList<Cita>> anteriores = new ArrayList<>();
 
         for (Agenda a : agendas) {
-
             ArrayList<Cita> lista = new ArrayList<>();
 
             for (int i = 0; i < a.getNumCitas(); i++) {
@@ -78,16 +70,11 @@ public class PruebasClinicaNormas {
             comprobar(prueba, false);
 
         } catch (ClinicaException e) {
-            comprobar(prueba,
-                    e.getMessage() != null
-                            && !e.getMessage().isBlank());
+            comprobar(prueba, e.getMessage() != null && !e.getMessage().isBlank());
         }
 
         // 6. Comprobamos que las listas no han cambiado.
-        boolean igual =
-                vets.equals(clinica.getVeterinarios())
-                        && mascotas.equals(clinica.getMascotas())
-                        && historial.equals(clinica.getHistorial());
+        boolean igual = vets.equals(clinica.getVeterinarios()) && mascotas.equals(clinica.getMascotas()) && historial.equals(clinica.getHistorial());
 
         // 7. Comprobamos que las agendas no han cambiado.
         for (int j = 0; j < agendas.size(); j++) {
@@ -107,23 +94,17 @@ public class PruebasClinicaNormas {
 
         // 8. Comprobamos que la cita no ha sido modificada.
         if (cita != null) {
-            igual = igual
-                    && cita.getResultado() == resultado
-                    && java.util.Objects.equals(cita.getNotas(), notas);
+            igual = igual && cita.getResultado() == resultado && java.util.Objects.equals(cita.getNotas(), notas);
         }
 
         // 9. Mostramos el resultado de la comprobacion.
         comprobar(prueba + " - estado intacto", igual);
     }
 
-    public static void main(String[] args)
-            throws ArgumentoException, ClinicaException {
+    public static void main(String[] args) throws ArgumentoException, ClinicaException {
 
-        LocalDateTime ahora =
-                LocalDateTime.of(2026, 10, 16, 10, 0);
-
-        LocalDate lunes =
-                LocalDate.of(2026, 10, 19);
+        LocalDateTime ahora = LocalDateTime.of(2026, 10, 16, 10, 0);
+        LocalDate lunes = LocalDate.of(2026, 10, 19);
 
         LocalDate martes = lunes.plusDays(1);
         LocalDate miercoles = lunes.plusDays(2);
@@ -135,22 +116,13 @@ public class PruebasClinicaNormas {
         Clinica clinica = new Clinica("Clinica Veterinaria");
 
         Veterinario v1 = new Veterinario("V1", "Laura Martín", Especialidad.GENERAL);
-
         Veterinario v2 = new Veterinario("V2", "Pablo Ortega", Especialidad.CIRUGIA);
-
         Veterinario v3 = new Veterinario("V3", "Elena Sanz", Especialidad.EXOTICOS);
 
-        Mascota toby = new Mascota("M001", "Toby", "Ana García", Especie.PERRO,
-                LocalDate.of(2020, 3, 15), 28000);
-
-        Mascota misi = new Mascota("M002", "Misi", "Bruno López", Especie.GATO,
-                LocalDate.of(2022, 6, 1), 4000);
-
-        Mascota kiwi = new Mascota("M003", "Kiwi", "Carla Ruiz", Especie.EXOTICO,
-                LocalDate.of(2024, 1, 10), 1800);
-
-        Mascota luna = new Mascota("M004", "Luna", "Diego Martín", Especie.PERRO,
-                LocalDate.of(2025, 2, 20), 8000);
+        Mascota toby = new Mascota("M001", "Toby", "Ana García", Especie.PERRO, LocalDate.of(2020, 3, 15), 28000);
+        Mascota misi = new Mascota("M002", "Misi", "Bruno López", Especie.GATO, LocalDate.of(2022, 6, 1), 4000);
+        Mascota kiwi = new Mascota("M003", "Kiwi", "Carla Ruiz", Especie.EXOTICO, LocalDate.of(2024, 1, 10), 1800);
+        Mascota luna = new Mascota("M004", "Luna", "Diego Martín", Especie.PERRO, LocalDate.of(2025, 2, 20), 8000);
 
         clinica.addVeterinario(v1);
         clinica.addVeterinario(v2);
@@ -161,41 +133,22 @@ public class PruebasClinicaNormas {
         clinica.addMascota(kiwi);
         clinica.addMascota(luna);
 
-        comprobar("Altas de veterinarios",
-                clinica.getVeterinarios().size() == 3);
-
-        comprobar("Altas de mascotas",
-                clinica.getMascotas().size() == 4);
-
-        comprobar("Busqueda veterinario sin mayusculas",
-                clinica.buscarVeterinario("v1") == v1);
-
-        comprobar("Busqueda mascota sin mayusculas",
-                clinica.buscarMascota("m001") == toby);
-
-        comprobar("Veterinario inexistente",
-                clinica.buscarVeterinario("V99") == null);
-
-        comprobar("Mascota inexistente",
-                clinica.buscarMascota("M999") == null);
+        comprobar("Altas de veterinarios", clinica.getVeterinarios().size() == 3);
+        comprobar("Altas de mascotas", clinica.getMascotas().size() == 4);
+        comprobar("Busqueda veterinario sin mayusculas", clinica.buscarVeterinario("v1") == v1);
+        comprobar("Busqueda mascota sin mayusculas", clinica.buscarMascota("m001") == toby);
+        comprobar("Veterinario inexistente", clinica.buscarVeterinario("V99") == null);
+        comprobar("Mascota inexistente", clinica.buscarMascota("M999") == null);
 
         try {
-            clinica.addVeterinario(
-                    new Veterinario("v1", "Otro",
-                            Especialidad.GENERAL));
+            clinica.addVeterinario(new Veterinario("v1", "Otro", Especialidad.GENERAL));
             comprobar("Veterinario duplicado", false);
-
         } catch (ClinicaException e) {
             comprobar("Veterinario duplicado", clinica.getVeterinarios().size() == 3);
         }
-
         try {
-            clinica.addMascota(
-                    new Mascota("m001", "Otro", "Ana", Especie.PERRO,
-                            LocalDate.of(2020, 1, 1), 1000));
-
+            clinica.addMascota(new Mascota("m001", "Otro", "Ana", Especie.PERRO, LocalDate.of(2020, 1, 1), 1000));
             comprobar("Mascota duplicada", false);
-
         } catch (ClinicaException e) {
             comprobar("Mascota duplicada", clinica.getMascotas().size() == 4);
         }
@@ -203,24 +156,22 @@ public class PruebasClinicaNormas {
         clinica.getVeterinarios().clear();
         clinica.getMascotas().clear();
 
-        comprobar("Copia de veterinarios",
-                clinica.getVeterinarios().size() == 3);
+        comprobar("Copia de veterinarios", clinica.getVeterinarios().size() == 3);
+        comprobar("Copia de mascotas", clinica.getMascotas().size() == 4);
 
-        comprobar("Copia de mascotas",
-                clinica.getMascotas().size() == 4);
-
-        CitaVeterinaria antigua = new Consulta(toby, v1, LocalDate.of(2026, 10, 15),
-                LocalTime.of(10, 0), "Revision");
-
+        CitaVeterinaria antigua = new Consulta(toby, v1, LocalDate.of(2026, 10, 15), LocalTime.of(10, 0), "Revision");
         antigua.terminar(Resultado.ATENDIDA, "Bien");
-
         clinica.addHistorial(antigua);
 
-        comprobar("Alta directa en historial",
-                clinica.getHistorial().size() == 1 && clinica.getHistorial().get(0) == antigua);
-
+        comprobar("Alta directa en historial", clinica.getHistorial().size() == 1 && clinica.getHistorial().get(0) == antigua);
         clinica.getHistorial().clear();
-
         comprobar("Copia del historial", clinica.getHistorial().size() == 1);
+
+        valida("Consulta perro a las 9", clinica, new Consulta(toby, v1, lunes, LocalTime.of(9, 0), "Cojera"), ahora);
+        valida("Consulta exotico", clinica, new Consulta(kiwi, v3, lunes, LocalTime.of(10, 0), "Revision anual"), ahora);
+        valida("Cirugia valida", clinica, new Cirugia(toby, v2, martes, LocalTime.of(9, 0), 120, "Extraccion de una uña"), ahora);
+        valida("Consulta Luna", clinica, new Consulta(luna, v1, miercoles, LocalTime.of(11, 0), "Vomitos"), ahora);
+        valida("Consulta gato", clinica, new Consulta(misi, v1, jueves, LocalTime.of(12, 0), "Perdida de apetito"), ahora);
+        comprobar("Cinco citas pendientes", v1.getAgenda().getNumCitas() + v2.getAgenda().getNumCitas() + v3.getAgenda().getNumCitas() == 5);
     }
 }
