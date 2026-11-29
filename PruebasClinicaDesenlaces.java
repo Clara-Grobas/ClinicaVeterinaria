@@ -110,8 +110,7 @@ public class PruebasClinicaDesenlaces {
             CitaVeterinaria a = atendida.clinica.atender("V01", "M01", DIA, "Revision correcta", INICIO);
             comprobar("Atender devuelve la misma cita", a == atendida.cita);
             comprobar("Resultado ATENDIDA", a.getResultado() == Resultado.ATENDIDA);
-            comprobar("La cita atendida no tiene notas", a.getNotas().isEmpty());
-            comprobar("Se elimina de la agenda", atendida.veterinario.getAgenda().getNumCitas() == 0);
+            comprobar("La cita atendida guarda las notas", a.getNotas().equals("Revision correcta"));            comprobar("Se elimina de la agenda", atendida.veterinario.getAgenda().getNumCitas() == 0);
             comprobar("Se incorpora al historial una sola vez", atendida.clinica.getHistorial().size() == 1 && atendida.clinica.getHistorial().get(0) == a);
             comprobar("Atendida genera 3500 centimos", a.ingreso() == 3500);
             boolean segundaVez = false;
