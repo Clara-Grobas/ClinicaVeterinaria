@@ -2,6 +2,12 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
+/**
+ * Comprueba los metodos de desenlace de las citas veterinarias.
+ *
+ * <p>Incluye pruebas de citas atendidas, no presentadas y canceladas,
+ * restricciones temporales, ingresos y validacion de errores.</p>
+ */
 public class PruebasClinicaDesenlaces {
     private static int total = 0;
     private static int correctas = 0;
@@ -9,12 +15,21 @@ public class PruebasClinicaDesenlaces {
     private static final LocalDateTime ANTES = LocalDateTime.of(DIA, LocalTime.of(9, 59));
     private static final LocalDateTime INICIO = LocalDateTime.of(DIA, LocalTime.of(10, 0));
 
+    /**
+     * Registra el resultado de una comprobacion y lo muestra por consola.
+     *
+     * @param nombre descripcion de la prueba
+     * @param condicion true si la comprobacion se cumple
+     */
     private static void comprobar(String nombre, boolean condicion) {
         total++;
         if (condicion) correctas++;
         System.out.println((condicion ? "OK: " : "ERROR: ") + nombre);
     }
 
+    /**
+     * Agrupa los objetos utilizados en cada escenario de pruebas.
+     */
     private static class Escenario {
         Clinica clinica;
         Veterinario veterinario;
@@ -22,7 +37,13 @@ public class PruebasClinicaDesenlaces {
         Consulta cita;
     }
 
-    /** Crea una clinica con una unica consulta pendiente, a las 10:00.
+    /**
+     * Prepara una clinica con un veterinario, una mascota
+     * y una consulta pendiente a las 10:00.
+     *
+     * @return escenario inicializado con una cita pendiente
+     * @throws ArgumentoException si algun dato no es valido
+     * @throws ClinicaException si no se puede programar la cita
      */
     private static Escenario preparar() throws ArgumentoException, ClinicaException {
         Escenario e = new Escenario();
@@ -36,10 +57,31 @@ public class PruebasClinicaDesenlaces {
         return e;
     }
 
+    /**
+     * Comprueba que una cita sigue pendiente y sin modificaciones.
+     *
+     * <p>Verifica que la cita permanece en la agenda, que el historial
+     * esta vacio y que no se han asignado resultado ni notas.</p>
+     *
+     * @param e escenario que se quiere comprobar
+     * @return true si la cita permanece pendiente y sin cambios
+     * @throws ArgumentoException si falla la consulta de la agenda
+     */
     private static boolean pendienteIntacta(Escenario e) throws ArgumentoException {
         return e.veterinario.getAgenda().getNumCitas() == 1 && e.veterinario.getAgenda().getCitaDe("M01", DIA) == e.cita && e.clinica.getHistorial().isEmpty() && e.cita.getResultado() == null && e.cita.getNotas().isEmpty();
     }
 
+    /**
+     * Comprueba que una operacion no permitida lanza ClinicaException
+     * y no modifica la cita, la agenda ni el historial.
+     *
+     * @param nombre descripcion de la prueba
+     * @param e escenario sobre el que se realiza la operacion
+     * @param operacion tipo de operacion: 1 atender,
+     *                  2 no presentado y 3 cancelar
+     * @param ahora fecha y hora en que se intenta la operacion
+     * @throws ArgumentoException si falla la consulta de la agenda
+     */
     private static void rechazadaSinCambios(String nombre, Escenario e, int operacion, LocalDateTime ahora) throws ArgumentoException {
         boolean lanzo = false;
         try {
@@ -52,6 +94,14 @@ public class PruebasClinicaDesenlaces {
         comprobar(nombre, lanzo && pendienteIntacta(e));
     }
 
+    /**
+     * Ejecuta las pruebas de desenlaces de la clinica.
+     *
+     * <p>Comprueba los resultados de las citas, el traslado al historial,
+     * los ingresos y que las operaciones invalidas no alteren los datos.</p>
+     *
+     * @param args argumentos de ejecucion, no utilizados
+     */
     public static void main(String[] args) {
         try {
             Escenario atendida = preparar();
