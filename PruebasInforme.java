@@ -57,6 +57,41 @@ public class PruebasInforme {
             tiene(lineas, "V3 Elena Sanz 1 0 h 45 min 6,8 % 35,00 €");
             tiene(lineas, "M001 Toby (Perro) - Ana García: 1 cita");
 
+            IO.println("\nPRUEBA 3: PERIODO SIN ACTIVIDAD");
+            lineas = informe(clinica, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 7),
+                    directorio.resolve("sin_actividad.txt"));
+            tiene(lineas, "Citas atendidas 0");
+            tiene(lineas, "No presentados 0");
+            tiene(lineas, "Canceladas 0");
+            tiene(lineas, "Tasa de no presentados 0,0 %");
+            tiene(lineas, "Tiempo atendido 0 h 00 min");
+            tiene(lineas, "INGRESOS 0,00 €");
+            tiene(lineas, "V1 Laura Martín 0 0 h 00 min 0,0 % 0,00 €");
+            tiene(lineas, "Consulta 0 0,00 €");
+            tiene(lineas, "Cirugia 0 0,00 €");
+            tiene(lineas, "Perro 0");
+            tiene(lineas, "Exótico 0");
+            tiene(lineas, "Ninguna");
+
+            IO.println("\nPRUEBA 4: CLINICA SIN DATOS");
+            lineas = informe(new Clinica("Vacia"), LocalDate.of(2026, 10, 19), LocalDate.of(2026, 10, 25),
+                    directorio.resolve("vacia.txt"));
+            tiene(lineas, "INFORME DE ACTIVIDAD - Vacia");
+            tiene(lineas, "Citas atendidas 0");
+            tiene(lineas, "Ninguna");
+
+            IO.println("\nPRUEBA 5: EL INFORME SE CREA EN UN DIRECTORIO NUEVO");
+            Path nuevo = directorio.resolve("datos").resolve("informe.txt");
+            GestorFicheros.escribirInforme(clinica, LocalDate.of(2026, 10, 19), LocalDate.of(2026, 10, 25), nuevo);
+            comprobar("Se crea el directorio y el fichero", Files.exists(nuevo));
+
+            IO.println("\nPRUEBA 6: ARGUMENTOS NO VALIDOS");
+            falla("clinica nula", clinica, null, LocalDate.of(2026, 10, 19), LocalDate.of(2026, 10, 25), nuevo);
+            falla("desde nulo", clinica, clinica, null, LocalDate.of(2026, 10, 25), nuevo);
+            falla("hasta nulo", clinica, clinica, LocalDate.of(2026, 10, 19), null, nuevo);
+            falla("fichero nulo", clinica, clinica, LocalDate.of(2026, 10, 19), LocalDate.of(2026, 10, 25), null);
+            falla("desde posterior a hasta", clinica, clinica, LocalDate.of(2026, 10, 25), LocalDate.of(2026, 10, 19), nuevo);
+
             IO.println("\nRESULTADO: " + correctas + " de " + total + " comprobaciones correctas");
         } catch (Exception e) {
             IO.println("ERROR inesperado: " + e.getMessage());
@@ -90,6 +125,26 @@ public class PruebasInforme {
      */
     private static void tiene(Set<String> lineas, String esperada) {
         comprobar("Aparece \"" + esperada + "\"", lineas.contains(esperada));
+    }
+    /**
+     * Comprueba que escribir el informe con esos datos lanza ArgumentoException.
+     * @param nombre descripcion del caso
+     * @param valida una clinica valida, que se usa si "clinica" no se anula
+     * @param clinica la clinica que se pasa (puede ser nula)
+     * @param desde primera fecha
+     * @param hasta ultima fecha
+     * @param fichero el fichero (puede ser nulo)
+     */
+    private static void falla(String nombre, Clinica valida, Clinica clinica,
+                              LocalDate desde, LocalDate hasta, Path fichero) {
+        try {
+            GestorFicheros.escribirInforme(clinica, desde, hasta, fichero);
+            comprobar(nombre, false);
+        } catch (ArgumentoException e) {
+            comprobar(nombre, true);
+        } catch (IOException e) {
+            comprobar(nombre, false);
+        }
     }
 
     /**
