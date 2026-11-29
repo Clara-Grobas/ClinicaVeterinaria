@@ -3,10 +3,23 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 
+/**
+ * Comprueba la gestion de la clinica y las normas de programacion de citas
+ * Incluye pruebas de altas, busquedas, copias de listas, historial, reservas validas,
+ * limites horarios y rechazo de citas invalidas
+ * Utiliza fechas fijas para que las pruebas sean reproducibles
+ */
 public class PruebasClinicaNormas {
     private static int total = 0;
     private static int correctas = 0;
 
+    /**
+     * Registra una comprobacion y muestra su resultado por consola
+     * Incrementa el contador total y, si se cumple la condicion, el contador de comprobaciones correctas
+     *
+     * @param prueba nombre de la comprobacion
+     * @param condicion true si la comprobacion es correcta
+     */
     private static void comprobar(String prueba, boolean condicion) {
         total++;
         if (condicion) {
@@ -17,38 +30,66 @@ public class PruebasClinicaNormas {
         }
     }
 
-    private static void valida(String prueba, Clinica clinica, CitaVeterinaria cita, LocalDateTime ahora) throws ArgumentoException {
+    /**
+     * Comprueba que una cita valida se reserva correctamente
+     * Verifica que la agenda contiene una cita mas, que la cita almacenada es el mismo objeto y
+     * que su resultado sigue siendo nulo
+     *
+     * @param prueba nombre de la prueba
+     * @param clinica clinica en la que se programa la cita
+     * @param cita cita valida que se quiere programar
+     * @param ahora fecha y hora actuales de la prueba
+     * @throws ArgumentoException si falla la consulta de la agenda
+     */
+    private static void valida(String prueba, Clinica clinica, CitaVeterinaria cita, LocalDateTime ahora)
+            throws ArgumentoException {
 
         Agenda agenda = cita.getVeterinario().getAgenda();
         int antes = agenda.getNumCitas();
 
         try {
             clinica.programar(cita, ahora);
-            comprobar(prueba, agenda.getNumCitas() == antes + 1 && agenda.getCitaDe(cita.getCliente(), cita.getFecha()) == cita && cita.getResultado() == null);
+            comprobar(prueba, agenda.getNumCitas() == antes + 1 && agenda.getCitaDe(cita.getCliente(),
+                    cita.getFecha()) == cita && cita.getResultado() == null);
 
         } catch (ClinicaException e) {
             comprobar(prueba + ": " + e.getMessage(), false);
         }
     }
-    private static void invalida(String prueba, Clinica clinica, CitaVeterinaria cita, LocalDateTime ahora) throws ArgumentoException{
-        // 1. Guardamos el estado inicial de la clinica.
+
+    /**
+     * Comprueba que una programacion invalida lanza
+     * ClinicaException con un mensaje no vacio y conserva el estado comprobado
+     * Guarda copias superficiales de las listas y las referencias a las citas de cada agenda, asi como
+     * el resultado y las notas de la cita rechazada
+     * Realiza dos comprobaciones independientes
+     *
+     * @param prueba nombre de la prueba
+     * @param clinica clinica en la que se intenta programar
+     * @param cita cita invalida, que puede ser nula
+     * @param ahora fecha y hora actuales, que pueden ser nulas
+     * @throws ArgumentoException si falla la consulta de las agendas
+     */
+    private static void invalida(String prueba, Clinica clinica, CitaVeterinaria cita, LocalDateTime ahora)
+            throws ArgumentoException{
+        /** 1. Guarda el estado inicial de la clinica */
         ArrayList<Veterinario> vets = clinica.getVeterinarios();
         ArrayList<Mascota> mascotas = clinica.getMascotas();
         ArrayList<CitaVeterinaria> historial = clinica.getHistorial();
 
-        // 2. Obtenemos las agendas de todos los veterinarios.
+        /** 2. Obtiene las agendas de todos los veterinarios */
         ArrayList<Agenda> agendas = new ArrayList<>();
 
         for (Veterinario v : vets) {
             agendas.add(v.getAgenda());
         }
 
-        // Incluimos la agenda del veterinario de la cita por si no pertenece a la clinica.
+        /** Incluye la agenda del veterinario de la cita por si no pertenece a la clinica */
         if (cita != null && !agendas.contains(cita.getVeterinario().getAgenda())) {
             agendas.add(cita.getVeterinario().getAgenda());
         }
 
-        // 3. Guardamos las citas de cada agenda.
+        /** 3. Guarda las citas de cada agenda en su orden original */
         ArrayList<ArrayList<Cita>> anteriores = new ArrayList<>();
 
         for (Agenda a : agendas) {
@@ -60,11 +101,11 @@ public class PruebasClinicaNormas {
             anteriores.add(lista);
         }
 
-        // 4. Guardamos el resultado y las notas de la cita.
+        /** 4. Guarda el resultado y las notas de la cita */
         Resultado resultado = cita == null ? null : cita.getResultado();
         String notas = cita == null ? null : cita.getNotas();
 
-        // 5. Intentamos programar la cita invalida.
+        /** 5. Intenta programar la cita invalida */
         try {
             clinica.programar(cita, ahora);
             comprobar(prueba, false);
@@ -73,10 +114,10 @@ public class PruebasClinicaNormas {
             comprobar(prueba, e.getMessage() != null && !e.getMessage().isBlank());
         }
 
-        // 6. Comprobamos que las listas no han cambiado.
+        /** 6. Comprueba las listas originales con las actuales, para ver que no han cambiado */
         boolean igual = vets.equals(clinica.getVeterinarios()) && mascotas.equals(clinica.getMascotas()) && historial.equals(clinica.getHistorial());
 
-        // 7. Comprobamos que las agendas no han cambiado.
+        /** 7. Comprueba el numero, identidad y orden de las citas de cada agenda, para ver que no han cambiado */
         for (int j = 0; j < agendas.size(); j++) {
             Agenda a = agendas.get(j);
             ArrayList<Cita> lista = anteriores.get(j);
@@ -92,15 +133,26 @@ public class PruebasClinicaNormas {
             }
         }
 
-        // 8. Comprobamos que la cita no ha sido modificada.
+        // 8. Comprueba que la cita no ha sido modificada
         if (cita != null) {
             igual = igual && cita.getResultado() == resultado && java.util.Objects.equals(cita.getNotas(), notas);
         }
 
-        // 9. Mostramos el resultado de la comprobacion.
+        // 9. Muestra el resultado de la comprobacion
         comprobar(prueba + " - estado intacto", igual);
     }
 
+
+    /**
+     * Ejecuta las pruebas de gestion y programacion de la clinica
+     * Prepara los datos del escenario del enunciado, comprueba los casos validos e invalidos y muestra
+     * el numero de comprobaciones superadas
+     * Finaliza con codigo de error si alguna comprobacion falla
+     *
+     * @param args argumentos de la linea de comandos (no se utilizan)
+     * @throws ArgumentoException si se produce un error de argumentos inesperado
+     * @throws ClinicaException si se produce un error de clinica inesperado
+     */
     public static void main(String[] args) throws ArgumentoException, ClinicaException {
 
         LocalDateTime ahora = LocalDateTime.of(2026, 10, 16, 10, 0);
