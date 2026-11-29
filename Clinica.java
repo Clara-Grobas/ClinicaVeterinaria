@@ -346,8 +346,8 @@ public class Clinica {
      * @return cita atendida
      * @throws ClinicaException si no se puede atender
      */
-    public CitaVeterinaria atender(String codigoVet, String idMascota, LocalDate fecha, LocalDateTime ahora) throws ClinicaException {
-        return finalizar(codigoVet, idMascota, fecha, ahora, Resultado.ATENDIDA, "");
+    public CitaVeterinaria atender(String codigoVet, String idMascota, LocalDate fecha, String notas, LocalDateTime ahora) throws ClinicaException {
+        return finalizar(codigoVet, idMascota, fecha, ahora, Resultado.ATENDIDA, notas);
     }
 
     /**
