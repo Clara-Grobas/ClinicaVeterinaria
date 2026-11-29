@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 
 /**
  * Pruebas de GestorFicheros: guardar y cargar.
@@ -15,6 +17,11 @@ import java.util.ArrayList;
 public class PruebasGestorFicheros {
     private static int total = 0;
     private static int correctas = 0;
+
+    /** Accion que puede lanzar una excepcion, para probar que falla. */
+    private interface Accion {
+        void ejecutar() throws Exception;
+    }
 
     /** Ejecuta todas las pruebas de guardar y cargar. */
     public static void main(String[] args) {
@@ -87,6 +94,44 @@ public class PruebasGestorFicheros {
             comprobar("Una clinica vacia se guarda y se carga",
                     vaciaCargada.getVeterinarios().isEmpty() && vaciaCargada.getMascotas().isEmpty()
                             && vaciaCargada.getHistorial().isEmpty());
+            IO.println("\nPRUEBA 5: ARGUMENTOS NO VALIDOS");
+            comprobarFalla("guardar con clinica nula", ArgumentoException.class,
+                    () -> GestorFicheros.guardar(null, directorio));
+            comprobarFalla("guardar con directorio nulo", ArgumentoException.class,
+                    () -> GestorFicheros.guardar(clinica, null));
+            comprobarFalla("cargar con nombre nulo", ArgumentoException.class,
+                    () -> GestorFicheros.cargar(null, directorio));
+            comprobarFalla("cargar con nombre vacio", ArgumentoException.class,
+                    () -> GestorFicheros.cargar(" ", directorio));
+            comprobarFalla("cargar con directorio nulo", ArgumentoException.class,
+                    () -> GestorFicheros.cargar("Clinica", null));
+
+            IO.println("\nPRUEBA 6: FICHEROS INCORRECTOS");
+            Path sinFichero = Files.createTempDirectory("sinfichero");
+            comprobarFalla("cargar sin fichero", IOException.class,
+                    () -> GestorFicheros.cargar("Clinica", sinFichero));
+
+            Path textos = Files.createTempDirectory("textos");
+            escribirObjetos(textos, "hola", "adios", "texto");
+            comprobarFalla("cargar un fichero con objetos de otro tipo", ClinicaException.class,
+                    () -> GestorFicheros.cargar("Clinica", textos));
+
+            Path listaErronea = Files.createTempDirectory("listaerronea");
+            ArrayList<String> cadenas = new ArrayList<>();
+            cadenas.add("no soy un veterinario");
+            escribirObjetos(listaErronea, cadenas, new ArrayList<Mascota>(), new ArrayList<CitaVeterinaria>());
+            comprobarFalla("cargar una lista con elementos de otro tipo", ClinicaException.class,
+                    () -> GestorFicheros.cargar("Clinica", listaErronea));
+
+            Path incompleto = Files.createTempDirectory("incompleto");
+            escribirObjetos(incompleto, new ArrayList<Veterinario>());
+            comprobarFalla("cargar un fichero incompleto", IOException.class,
+                    () -> GestorFicheros.cargar("Clinica", incompleto));
+
+            Path danado = Files.createTempDirectory("danado");
+            Files.writeString(danado.resolve(GestorFicheros.FICHERO), "esto no es un fichero de datos");
+            comprobarFalla("cargar un fichero danado", IOException.class,
+                    () -> GestorFicheros.cargar("Clinica", danado));
 
             IO.println("\nRESULTADO: " + correctas + " de " + total + " comprobaciones correctas");
         } catch (Exception e) {
@@ -136,6 +181,35 @@ public class PruebasGestorFicheros {
         clinica.atender("V2", "M001", LocalDate.of(2026, 10, 20), viernes);
         clinica.noPresentado("V1", "M004", LocalDate.of(2026, 10, 21), viernes);
         return clinica;
+    }
+    /**
+     * Escribe varios objetos seguidos en un fichero clinica.dat con un unico flujo.
+     * @param directorio el directorio donde se escribe
+     * @param objetos los objetos que se escriben, en orden
+     * @throws IOException si hay un error de entrada/salida
+     */
+    private static void escribirObjetos(Path directorio, Object... objetos) throws IOException {
+        try (ObjectOutputStream salida = new ObjectOutputStream(
+                Files.newOutputStream(directorio.resolve(GestorFicheros.FICHERO)))) {
+            for (Object objeto : objetos) {
+                salida.writeObject(objeto);
+            }
+        }
+    }
+
+    /**
+     * Comprueba que una accion lanza una excepcion de un tipo concreto.
+     * @param nombre descripcion de la prueba
+     * @param tipo el tipo de excepcion esperado
+     * @param accion la accion que se ejecuta
+     */
+    private static void comprobarFalla(String nombre, Class<? extends Exception> tipo, Accion accion) {
+        try {
+            accion.ejecutar();
+            comprobar(nombre, false);
+        } catch (Exception e) {
+            comprobar(nombre, tipo.isInstance(e));
+        }
     }
 
     /**
