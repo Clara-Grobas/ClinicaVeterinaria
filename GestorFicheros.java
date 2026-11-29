@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Locale;
+import java.time.temporal.ChronoUnit;
 
 /**
  * Guarda y carga los datos de la clinica y escribe el informe de actividad.
@@ -119,12 +120,46 @@ public class GestorFicheros {
         StringBuilder informe = new StringBuilder();
         cabecera(informe, clinica, desde, hasta);
         resumen(informe, citas);
+        porVeterinario(informe, clinica, citas, desde, hasta);
 
         Path padre = fichero.toAbsolutePath().getParent();
         if (padre != null) {
             Files.createDirectories(padre);
         }
         Files.writeString(fichero, informe.toString(), StandardCharsets.UTF_8);
+    }
+    /** Añade la actividad de cada veterinario: citas, tiempo, ocupacion e ingresos */
+    private static void porVeterinario(StringBuilder informe, Clinica clinica,
+                                       ArrayList<CitaVeterinaria> citas,
+                                       LocalDate desde, LocalDate hasta) throws ArgumentoException {
+        int diasApertura = 0;
+        for (LocalDate dia = desde; !dia.isAfter(hasta); dia = dia.plusDays(1)) {
+            if (Clinica.abre(dia)) {
+                diasApertura++;
+            }
+        }
+        int jornada = (int) ChronoUnit.MINUTES.between(Clinica.APERTURA, Clinica.CIERRE);
+
+        informe.append("ACTIVIDAD POR VETERINARIO\n");
+        informe.append(String.format("  %-6s%-18s%10s%13s%11s%12s\n",
+                "Cód.", "Nombre", "Atendidas", "Tiempo", "Ocupación", "Ingresos"));
+        for (Veterinario veterinario : clinica.getVeterinarios()) {
+            int atendidas = 0;
+            int minutos = 0;
+            int ingresos = 0;
+            for (CitaVeterinaria cita : citas) {
+                if (atendida(cita) && cita.getVeterinario().getCodigo().equalsIgnoreCase(veterinario.getCodigo())) {
+                    atendidas++;
+                    minutos += cita.getDuracion();
+                    ingresos += cita.ingreso();
+                }
+            }
+            double ocupacion = diasApertura == 0 ? 0 : minutos * 100.0 / (diasApertura * jornada);
+            informe.append(String.format("  %-6s%-18s%10d%13s%11s%12s\n",
+                    veterinario.getCodigo(), veterinario.getNombre(), atendidas,
+                    tiempo(minutos), porcentaje(ocupacion), Clinica.euros(ingresos)));
+        }
+        informe.append("\n");
     }
 
     // ---------------- Metodos privados auxiliares ----------------
