@@ -5,21 +5,37 @@ import java.time.DayOfWeek;
 import java.util.ArrayList;
 import java.util.Locale;
 
+/**
+ * Representa una clinica veterinaria
+ * Gestiona los veterinarios, las mascotas, las citas pendientes y el historial de las citas terminadas
+ */
 public class Clinica {
+    /** Hora de apertura de la clinica */
     public static final LocalTime APERTURA =
             LocalTime.of(9, 0);
 
+    /** Hora de cierre de la clinica */
     public static final LocalTime CIERRE =
             LocalTime.of(20, 0);
 
+    /** Nombre de la clinica */
     private final String nombre;
 
+    /** Lista de veterinarios de la clinica */
     private final ArrayList<Veterinario> veterinarios;
 
+    /** Lista de mascotas dadas de alta en la clinica */
     private final ArrayList<Mascota> mascotas;
 
+    /** Lista de citas veterinarias terminadas */
     private final ArrayList<CitaVeterinaria> historial;
 
+    /**
+     * Construye una clinica con el nombre indicado, sin veterinarios, mascotas ni citas en el historial
+     *
+     * @param nombre nombre de la clinica
+     * @throws ArgumentoException si el nombre es nulo o esta vacio
+     */
     public Clinica(String nombre) throws ArgumentoException {
 
         if (nombre == null || nombre.isBlank()) {
@@ -33,10 +49,23 @@ public class Clinica {
         this.historial = new ArrayList<>();
     }
 
+    /**
+     * Devuelve el nombre de la clinica
+     *
+     * @return nombre de la clinica
+     */
     public String getNombre() {
         return nombre;
     }
 
+    /**
+     * Comprueba si la clinica abre en la fecha indicada
+     * La clinica abre de lunes a sabado y cierra los domingos
+     *
+     * @param fecha fecha que se quiere comprobar
+     * @return true si la clinica abre en esa fecha, false en caso contrario
+     * @throws ArgumentoException si la fecha es nula
+     */
     public static boolean abre(LocalDate fecha)
             throws ArgumentoException {
 
@@ -47,30 +76,14 @@ public class Clinica {
         return fecha.getDayOfWeek() != DayOfWeek.SUNDAY;
     }
 
-    public Veterinario buscarVeterinario(String codigo) {
-
-        for (Veterinario v : veterinarios) {
-
-            if (v.getCodigo().equalsIgnoreCase(codigo)) {
-                return v;
-            }
-        }
-
-        return null;
-    }
-
-    public Mascota buscarMascota(String id) {
-
-        for (Mascota m : mascotas) {
-
-            if (m.getId().equalsIgnoreCase(id)) {
-                return m;
-            }
-        }
-
-        return null;
-    }
-
+    /**
+     * Añade un veterinario a la clinica.
+     * No se permiten veterinarios con codigos repetidos, independientemente de las mayusculas y minusculas
+     *
+     * @param v veterinario que se quiere añadir
+     * @throws ArgumentoException si el veterinario es nulo
+     * @throws ClinicaException si ya existe un veterinario con el mismo codigo
+     */
     public void addVeterinario(Veterinario v)
             throws ArgumentoException, ClinicaException {
 
@@ -85,6 +98,14 @@ public class Clinica {
         veterinarios.add(v);
     }
 
+    /**
+     * Da de alta una mascota en la clinica
+     * No se permiten mascotas con identificadoresrepetidos, independientemente de las mayusculasy minusculas
+     *
+     * @param m mascota que se quiere añadir
+     * @throws ArgumentoException si la mascota es nula
+     * @throws ClinicaException si ya existe una mascota con el mismo identificador
+     */
     public void addMascota(Mascota m)
             throws ArgumentoException, ClinicaException {
 
@@ -101,26 +122,93 @@ public class Clinica {
         mascotas.add(m);
     }
 
+    /**
+     * Añade al historial una cita veterinaria ya terminada sin realizar comprobaciones
+     * Se utiliza para cargar los datos de la clinica y preparar escenarios de prueba
+     *
+     * @param c cita veterinaria terminada que se quiere añadir
+     */
     public void addHistorial(CitaVeterinaria c) {
         historial.add(c);
     }
 
+    /**
+     * Busca un veterinario de la clinica a partir de su codigo, sin distinguir entre mayusculas y minusculas
+     *
+     * @param codigo codigo del veterinario
+     * @return veterinario encontrado o null si no existe
+     */
+    public Veterinario buscarVeterinario(String codigo) {
+
+        for (Veterinario v : veterinarios) {
+
+            if (v.getCodigo().equalsIgnoreCase(codigo)) {
+                return v;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Busca una mascota de la clinica a partir de su identificador, sin distinguir entre mayusculas y minusculas
+     *
+     * @param id identificador de la mascota
+     * @return mascota encontrada o null si no existe
+     */
+    public Mascota buscarMascota(String id) {
+        for (Mascota m : mascotas) {
+            if (m.getId().equalsIgnoreCase(id)) {
+                return m;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Devuelve una copia de la lista de veterinarios
+     * Las modificaciones de la lista devuelta no afectan a la lista original de la clinica
+     *
+     * @return copia de la lista de veterinarios
+     */
     public ArrayList<Veterinario> getVeterinarios() {
         return new ArrayList<>(veterinarios);
     }
 
+    /**
+     * Devuelve una copia de la lista de mascotas
+     * Las modificaciones de la lista devuelta no afectan a la lista original de la clinica
+     *
+     * @return copia de la lista de mascotas
+     */
     public ArrayList<Mascota> getMascotas() {
         return new ArrayList<>(mascotas);
     }
 
+    /**
+     * Devuelve una copia del historial de citas terminadas.
+     * Las modificaciones de la lista devuelta no afectanal historial original de la clinica
+     *
+     * @return copia del historial de citas veterinarias
+     */
     public ArrayList<CitaVeterinaria> getHistorial() {
         return new ArrayList<>(historial);
     }
 
+    /**
+     * Programa una cita veterinaria en la agendadel veterinario correspondiente
+     * Comprueba que la mascota y el veterinario pertenecen a la clinica, que la cita esta pendiente,
+     * que cumple las normas de programacion y que puede reservarse en la agenda
+     * Si alguna comprobacion falla, la clinica permanece sin cambios
+     *
+     * @param cita cita veterinaria que se quiere programar
+     * @param ahora fecha y hora actuales
+     * @throws ClinicaException si los argumentos son nulos,la mascota o el veterinario no pertenecen a la clinica,
+     * la cita ya esta terminada, incumple alguna norma o no puede reservarse en la agenda
+     */
     public void programar(CitaVeterinaria cita, LocalDateTime ahora)
             throws ClinicaException {
 
-        // 1. Comprobar argumentos
         if (cita == null || ahora == null) {
             throw new ClinicaException(
                     "Cita o fecha actual no valida");
@@ -129,28 +217,28 @@ public class Clinica {
         Veterinario v = cita.getVeterinario();
         Mascota m = cita.getMascota();
 
-        // 2. Comprobar que el veterinario pertenece a la clinica
+        // 2. Comprueba que el veterinario pertenece a la clinica
         if (buscarVeterinario(v.getCodigo()) != v) {
             throw new ClinicaException(
                     "El veterinario no pertenece a la clinica");
         }
 
-        // 3. Comprobar que la mascota pertenece a la clinica
+        // 3. Comprueba que la mascota pertenece a la clinica
         if (buscarMascota(m.getId()) != m) {
             throw new ClinicaException(
                     "La mascota no pertenece a la clinica");
         }
 
-        // 4. Comprobar que la cita esta pendiente
+        // 4. Comprueba que la cita ya ha terminado
         if (cita.getResultado() != null) {
             throw new ClinicaException(
                     "La cita ya esta terminada");
         }
 
-        // 5. Comprobar las normas
+        // 5. Comprueba las normas
         cita.comprobarNormas(ahora);
 
-        // 6. Reservar la cita
+        // 6. Reserva la cita en la agenda del veterinario
         try {
             v.getAgenda().reservar(cita);
 
