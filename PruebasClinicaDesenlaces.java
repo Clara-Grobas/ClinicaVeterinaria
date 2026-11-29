@@ -85,7 +85,7 @@ public class PruebasClinicaDesenlaces {
     private static void rechazadaSinCambios(String nombre, Escenario e, int operacion, LocalDateTime ahora) throws ArgumentoException {
         boolean lanzo = false;
         try {
-            if (operacion == 1) e.clinica.atender("V01", "M01", DIA, ahora);
+            if (operacion == 1) e.clinica.atender("V01", "M01", DIA,"Prueba", ahora );
             if (operacion == 2) e.clinica.noPresentado("V01", "M01", DIA, ahora);
             if (operacion == 3) e.clinica.cancelar("V01", "M01", DIA, ahora);
         } catch (ClinicaException ex) {
@@ -107,7 +107,7 @@ public class PruebasClinicaDesenlaces {
             Escenario atendida = preparar();
             comprobar("Cita inicialmente pendiente", pendienteIntacta(atendida));
             rechazadaSinCambios("No se puede atender antes de empezar", atendida, 1, ANTES);
-            CitaVeterinaria a = atendida.clinica.atender("V01", "M01", DIA, INICIO);
+            CitaVeterinaria a = atendida.clinica.atender("V01", "M01", DIA, "Revision correcta", INICIO);
             comprobar("Atender devuelve la misma cita", a == atendida.cita);
             comprobar("Resultado ATENDIDA", a.getResultado() == Resultado.ATENDIDA);
             comprobar("La cita atendida no tiene notas", a.getNotas().isEmpty());
@@ -115,7 +115,7 @@ public class PruebasClinicaDesenlaces {
             comprobar("Se incorpora al historial una sola vez", atendida.clinica.getHistorial().size() == 1 && atendida.clinica.getHistorial().get(0) == a);
             comprobar("Atendida genera 3500 centimos", a.ingreso() == 3500);
             boolean segundaVez = false;
-            try { atendida.clinica.atender("V01", "M01", DIA, INICIO.plusMinutes(5)); }
+            try { atendida.clinica.atender("V01", "M01", DIA, "Segunda atencion",INICIO.plusMinutes(5)); }
             catch (ClinicaException ex) { segundaVez = true; }
             comprobar("No se puede atender dos veces", segundaVez && atendida.clinica.getHistorial().size() == 1 && atendida.veterinario.getAgenda().getNumCitas() == 0 && a.getResultado() == Resultado.ATENDIDA);;
 
@@ -137,7 +137,7 @@ public class PruebasClinicaDesenlaces {
 
             Escenario errores = preparar();
             boolean fallo = false;
-            try { errores.clinica.atender("V99", "M01", DIA, INICIO); }
+            try { errores.clinica.atender("V99", "M01", DIA,"Prueba", INICIO); }
             catch (ClinicaException ex) { fallo = true; }
             comprobar("Veterinario inexistente no modifica nada", fallo && pendienteIntacta(errores));
 
@@ -152,7 +152,7 @@ public class PruebasClinicaDesenlaces {
             comprobar("Fecha equivocada no modifica nada", fallo && pendienteIntacta(errores));
 
             fallo = false;
-            try { errores.clinica.atender("V01", "M01", DIA, null); }
+            try { errores.clinica.atender("V01", "M01", DIA, "Prueba", null); }
             catch (ClinicaException ex) { fallo = true; }
             comprobar("Hora actual nula no modifica nada", fallo && pendienteIntacta(errores));
 
