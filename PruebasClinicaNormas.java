@@ -173,5 +173,34 @@ public class PruebasClinicaNormas {
         valida("Consulta Luna", clinica, new Consulta(luna, v1, miercoles, LocalTime.of(11, 0), "Vomitos"), ahora);
         valida("Consulta gato", clinica, new Consulta(misi, v1, jueves, LocalTime.of(12, 0), "Perdida de apetito"), ahora);
         comprobar("Cinco citas pendientes", v1.getAgenda().getNumCitas() + v2.getAgenda().getNumCitas() + v3.getAgenda().getNumCitas() == 5);
+
+        invalida("Domingo", clinica, new Consulta(misi, v1, domingo, LocalTime.of(10, 0), "Revision"), ahora);
+        valida("Sabado", clinica, new Consulta(misi, v1, sabado, LocalTime.of(10, 0), "Revision"), ahora);
+
+        invalida("Antes de apertura", clinica, new Consulta(misi, v1, lunes, LocalTime.of(8, 59), "Revision"), ahora);
+        valida("Fin exactamente a las 20", clinica, new Consulta(misi, v1, lunes, LocalTime.of(19, 30), "Revision"), ahora);
+        invalida("Fin despues de las 20", clinica, new Consulta(luna, v1, lunes, LocalTime.of(19, 31), "Revision"), ahora);
+
+        invalida("Dia pasado", clinica, new Consulta(misi, v1, ahora.toLocalDate().minusDays(1), LocalTime.of(10, 0), "Revision"), ahora);
+        invalida("Hora pasada", clinica, new Consulta(misi, v1, ahora.toLocalDate(), LocalTime.of(9, 59), "Revision"), ahora);
+        valida("Hora actual exacta", clinica, new Consulta(misi, v1, ahora.toLocalDate(), LocalTime.of(10, 0), "Revision"), ahora);
+        invalida("General no atiende exoticos", clinica, new Consulta(kiwi, v1, martes, LocalTime.of(10, 0), "Revision"), ahora);
+
+        invalida("General no realiza cirugia", clinica, new Cirugia(luna, v1, martes, LocalTime.of(9, 0), 60, "Operacion"), ahora);
+        valida("Cirujano atiende general", clinica, new Consulta(misi, v2, lunes, LocalTime.of(10, 0), "Revision"), ahora);
+        valida("Exoticos atiende general", clinica, new Consulta(luna, v3, martes, LocalTime.of(10, 0), "Revision"), ahora);
+
+        invalida("Cirugia mismo dia", clinica, new Cirugia(luna, v2, ahora.toLocalDate(), LocalTime.of(11, 0), 60, "Operacion"), ahora);
+        valida("Cirugia dia siguiente", clinica, new Cirugia(luna, v2, ahora.toLocalDate().plusDays(1), LocalTime.of(9, 0), 60, "Operacion"), ahora);
+
+        valida("Fin cirugia exactamente 14", clinica, new Cirugia(luna, v2, miercoles, LocalTime.of(12, 0), 120, "Operacion"), ahora);
+        invalida("Fin cirugia despues de 14", clinica, new Cirugia(misi, v2, jueves, LocalTime.of(12, 1), 120, "Operacion"), ahora);
+
+        valida("Cirugia minima 30", clinica, new Cirugia(misi, v2, jueves, LocalTime.of(9, 0), 30, "Operacion"), ahora);
+        invalida("Cirugia inferior a 30", clinica, new Cirugia(luna, v2, jueves, LocalTime.of(10, 0), 20, "Operacion"), ahora);
+
+        valida("Cirugia maxima 240", clinica, new Cirugia(toby, v2, viernes, LocalTime.of(9, 0), 240, "Operacion"), ahora);
+        invalida("Cirugia superior a 240", clinica, new Cirugia(luna, v2, sabado, LocalTime.of(9, 0), 270, "Operacion"), ahora);
+        invalida("Cirugia no multiplo de 30", clinica, new Cirugia(luna, v2, jueves, LocalTime.of(10, 0), 45, "Operacion"), ahora);
     }
 }
