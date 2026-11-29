@@ -3,6 +3,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 
 public class Main {
 
@@ -21,9 +22,17 @@ public class Main {
                 menu();
                 opcion = leerEntero("Opcion: ", 0, 11);
 
-                switch (opcion) {
-                    case 0 -> IO.println("Terminando el programa");
-                    default -> IO.println("Opcion pendiente de implementar");
+                try {
+                    switch (opcion) {
+                        case 1 -> verVeterinarios(clinica);
+                        case 2 -> verMascotas(clinica);
+                        case 3 -> altaMascota(clinica);
+                        case 0 -> IO.println("Terminando el programa");
+                        default -> IO.println("Opcion pendiente de implementar");
+                    }
+
+                } catch (ArgumentoException | ClinicaException e) {
+                    IO.println("Error: " + e.getMessage());
                 }
 
             } while (opcion != FIN);
@@ -118,5 +127,68 @@ public class Main {
 
         return clinica;
     }
+
+    private static void verVeterinarios(Clinica clinica) {
+        for (Veterinario v : clinica.getVeterinarios()) {
+            IO.println(v);
+        }
+    }
+
+    private static void verMascotas(Clinica clinica)
+            throws ArgumentoException {
+
+        LocalDate hoy = LocalDate.now();
+
+        for (Mascota m : clinica.getMascotas()) {
+            IO.println(m + " | Edad: " + m.getEdad(hoy)
+                    + " años | Peso: " + m.getPeso() + " g");
+        }
+    }
+
+    private static void altaMascota(Clinica clinica)
+            throws ArgumentoException, ClinicaException {
+
+        String id = IO.readln("Identificador: ");
+        String nombre = IO.readln("Nombre: ");
+        String propietario = IO.readln("Propietario: ");
+
+        Especie[] especies = Especie.values();
+
+        for (int i = 0; i < especies.length; i++) {
+            IO.println((i + 1) + ". " + especies[i]);
+        }
+
+        int opcion = leerEntero("Especie: ", 1, especies.length);
+        Especie especie = especies[opcion - 1];
+
+        LocalDate nacimiento = leerFecha("Fecha de nacimiento");
+
+        while (nacimiento.isAfter(LocalDate.now())) {
+            IO.println("La fecha no puede ser futura");
+            nacimiento = leerFecha("Fecha de nacimiento");
+        }
+
+        int peso = leerEntero("Peso en gramos: ", 1, Integer.MAX_VALUE);
+
+        Mascota mascota = new Mascota(id, nombre, propietario,
+                especie, nacimiento, peso);
+
+        clinica.addMascota(mascota);
+
+        IO.println("Mascota dada de alta correctamente");
+    }
+
+    private static LocalDate leerFecha(String mensaje) {
+        while (true) {
+            try {
+                return LocalDate.parse(
+                        IO.readln(mensaje + " (AAAA-MM-DD): "));
+            } catch (DateTimeParseException e) {
+                IO.println("Fecha no valida");
+            }
+        }
+    }
+
+
 }
 
