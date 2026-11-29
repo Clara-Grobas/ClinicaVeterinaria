@@ -9,6 +9,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Locale;
 import java.time.temporal.ChronoUnit;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Guarda y carga los datos de la clinica y escribe el informe de actividad.
@@ -121,6 +123,8 @@ public class GestorFicheros {
         cabecera(informe, clinica, desde, hasta);
         resumen(informe, citas);
         porVeterinario(informe, clinica, citas, desde, hasta);
+        porTipo(informe, citas);
+        porEspecie(informe, citas);
 
         Path padre = fichero.toAbsolutePath().getParent();
         if (padre != null) {
@@ -161,6 +165,42 @@ public class GestorFicheros {
         }
         informe.append("\n");
     }
+    /** Añade el numero e ingresos de las citas atendidas de cada tipo */
+    private static void porTipo(StringBuilder informe, ArrayList<CitaVeterinaria> citas) {
+        Map<String, int[]> tipos = new LinkedHashMap<>();
+        tipos.put("Consulta", new int[2]);
+        tipos.put("Cirugia", new int[2]);
+        for (CitaVeterinaria cita : citas) {
+            if (atendida(cita)) {
+                int[] datos = tipos.computeIfAbsent(cita.getTipo(), tipo -> new int[2]);
+                datos[0]++;
+                datos[1] += cita.ingreso();
+            }
+        }
+        informe.append("CITAS ATENDIDAS POR TIPO\n");
+        for (Map.Entry<String, int[]> tipo : tipos.entrySet()) {
+            informe.append(String.format("  %-13s%3d%12s\n",
+                    tipo.getKey(), tipo.getValue()[0], Clinica.euros(tipo.getValue()[1])));
+        }
+        informe.append("\n");
+    }
+
+    /** Añade el numero de citas atendidas de cada especie */
+    private static void porEspecie(StringBuilder informe, ArrayList<CitaVeterinaria> citas) {
+        informe.append("CITAS ATENDIDAS POR ESPECIE\n");
+        for (Especie especie : Especie.values()) {
+            int atendidas = 0;
+            for (CitaVeterinaria cita : citas) {
+                if (atendida(cita) && cita.getMascota().getEspecie() == especie) {
+                    atendidas++;
+                }
+            }
+            informe.append(String.format("  %-16s%3d\n", especie.getNombre(), atendidas));
+        }
+        informe.append("\n");
+    }git add GestorFicheros.java
+    git commit -m "Añade las citas atendidas por tipo y por especie al informe" -m "Muestra el numero e ingresos de consultas y cirugias, y el numero de citas atendidas de perros, gatos y exoticos. Las filas de cada tipo y especie aparecen siempre, aunque valgan cero. Compila sin errores."
+    git push
 
     // ---------------- Metodos privados auxiliares ----------------
 
