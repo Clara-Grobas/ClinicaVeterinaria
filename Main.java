@@ -36,12 +36,16 @@ public class Main {
                         case 8 -> marcarNoPresentada(clinica);
                         case 9 -> buscarPrimerHueco(clinica);
                         case 10 -> verHistorial(clinica);
-                        case 0 -> IO.println("Terminando el programa");
-                        default -> IO.println("Opcion pendiente de implementar");
+                        case 11 -> generarInforme(clinica);
+                        case 0 -> guardarClinica(clinica);
                     }
 
-                } catch (ArgumentoException | ClinicaException e) {
+                } catch (ArgumentoException | ClinicaException | IOException e) {
                     IO.println("Error: " + e.getMessage());
+
+                    if (opcion == FIN) {
+                        opcion = -1;
+                    }
                 }
 
             } while (opcion != FIN);
@@ -384,6 +388,35 @@ public class Main {
         if (!encontrado) {
             IO.println("La mascota no tiene historial clinico");
         }
+    }
+
+    private static void generarInforme(Clinica clinica)
+            throws ArgumentoException, IOException {
+
+        LocalDate desde = leerFecha("Fecha inicial");
+        LocalDate hasta = leerFecha("Fecha final");
+
+        while (hasta.isBefore(desde)) {
+            IO.println("La fecha final no puede ser anterior a la inicial");
+            hasta = leerFecha("Fecha final");
+        }
+
+        Path fichero = DIRECTORIO.resolve(
+                "informe_" + desde + "_" + hasta + ".txt");
+
+        GestorFicheros.escribirInforme(clinica, desde, hasta, fichero);
+
+        IO.println("Informe generado correctamente");
+        IO.println("Fichero: " + fichero);
+    }
+
+    private static void guardarClinica(Clinica clinica)
+            throws ArgumentoException, IOException {
+
+        GestorFicheros.guardar(clinica, DIRECTORIO);
+
+        IO.println("Datos guardados correctamente");
+        IO.println("Terminando el programa");
     }
 }
 
