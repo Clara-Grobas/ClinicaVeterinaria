@@ -1,9 +1,13 @@
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Locale;
 
 /**
  * Guarda y carga los datos de la clinica y escribe el informe de actividad.
@@ -12,6 +16,10 @@ import java.util.ArrayList;
 public class GestorFicheros {
     /** Nombre del fichero de datos */
     public static final String FICHERO = "clinica.dat";
+
+    private static final Locale ES = Locale.forLanguageTag("es-ES");
+    private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final String LINEA = "=".repeat(70);
 
     private GestorFicheros() {
     }
@@ -91,4 +99,93 @@ public class GestorFicheros {
         }
         return clinica;
     }
+
+    /**
+     * Escribe en un fichero de texto el informe de actividad de la clinica
+     * entre dos fechas, ambas incluidas.
+     * @param clinica la clinica de la que se hace el informe
+     * @param desde primera fecha del periodo
+     * @param hasta ultima fecha del periodo
+     * @param fichero el fichero donde se escribe el informe
+     * @throws ArgumentoException si algun argumento no es valido
+     * @throws IOException si hay un error de entrada/salida
+     */
+    public static void escribirInforme(Clinica clinica, LocalDate desde, LocalDate hasta, Path fichero)
+            throws ArgumentoException, IOException {
+        if (clinica == null || desde == null || hasta == null || fichero == null || desde.isAfter(hasta)) {
+            throw new ArgumentoException("Datos no validos");
+        }
+        ArrayList<CitaVeterinaria> citas = clinica.historialEntre(desde, hasta);
+        StringBuilder informe = new StringBuilder();
+        cabecera(informe, clinica, desde, hasta);
+        resumen(informe, citas);
+
+        Path padre = fichero.toAbsolutePath().getParent();
+        if (padre != null) {
+            Files.createDirectories(padre);
+        }
+        Files.writeString(fichero, informe.toString(), StandardCharsets.UTF_8);
+    }
+
+    // ---------------- Metodos privados auxiliares ----------------
+
+    /** Convierte unos minutos en el formato "3 h 15 min" */
+    private static String tiempo(int minutos) {
+        return String.format("%d h %02d min", minutos / 60, minutos % 60);
+    }
+
+    /** Da formato a un porcentaje con un decimal */
+    private static String porcentaje(double valor) {
+        return String.format(ES, "%.1f %%", valor);
+    }
+
+    /** Añade una fila de resumen: etiqueta a la izquierda y valor a la derecha */
+    private static void fila(StringBuilder informe, String etiqueta, String valor) {
+        informe.append(String.format("  %-22s%26s\n", etiqueta, valor));
+    }
+
+    /** Indica si la cita fue atendida */
+    private static boolean atendida(CitaVeterinaria cita) {
+        return cita.getResultado() == Resultado.ATENDIDA;
+    }
+
+    /** Añade la cabecera: nombre de la clinica y periodo */
+    private static void cabecera(StringBuilder informe, Clinica clinica, LocalDate desde, LocalDate hasta) {
+        informe.append(LINEA).append("\n");
+        informe.append("INFORME DE ACTIVIDAD - ").append(clinica.getNombre()).append("\n");
+        informe.append("Periodo: ").append(desde.format(FECHA)).append(" a ").append(hasta.format(FECHA)).append("\n");
+        informe.append(LINEA).append("\n\n");
+    }
+
+    /** Añade el resumen: citas por resultado, tasa de no presentados, tiempo e ingresos */
+    private static void resumen(StringBuilder informe, ArrayList<CitaVeterinaria> citas) {
+        int atendidas = 0;
+        int noPresentados = 0;
+        int canceladas = 0;
+        int minutos = 0;
+        int ingresos = 0;
+        for (CitaVeterinaria cita : citas) {
+            if (atendida(cita)) {
+                atendidas++;
+                minutos += cita.getDuracion();
+                ingresos += cita.ingreso();
+            } else if (cita.getResultado() == Resultado.NO_PRESENTADO) {
+                noPresentados++;
+            } else if (cita.getResultado() == Resultado.CANCELADA) {
+                canceladas++;
+            }
+        }
+        int citasConsideradas = atendidas + noPresentados;
+        double tasa = citasConsideradas == 0 ? 0 : noPresentados * 100.0 / citasConsideradas;
+
+        informe.append("RESUMEN\n");
+        fila(informe, "Citas atendidas", String.valueOf(atendidas));
+        fila(informe, "No presentados", String.valueOf(noPresentados));
+        fila(informe, "Canceladas", String.valueOf(canceladas));
+        fila(informe, "Tasa de no presentados", porcentaje(tasa));
+        fila(informe, "Tiempo atendido", tiempo(minutos));
+        fila(informe, "INGRESOS", Clinica.euros(ingresos));
+        informe.append("\n");
+    }
+
 }
