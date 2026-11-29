@@ -202,5 +202,15 @@ public class PruebasClinicaNormas {
         valida("Cirugia maxima 240", clinica, new Cirugia(toby, v2, viernes, LocalTime.of(9, 0), 240, "Operacion"), ahora);
         invalida("Cirugia superior a 240", clinica, new Cirugia(luna, v2, sabado, LocalTime.of(9, 0), 270, "Operacion"), ahora);
         invalida("Cirugia no multiplo de 30", clinica, new Cirugia(luna, v2, jueves, LocalTime.of(10, 0), 45, "Operacion"), ahora);
+
+        invalida("Solapamiento", clinica, new Consulta(luna, v1, lunes, LocalTime.of(9, 15), "Revision"), ahora);
+        valida("Citas consecutivas sin solapamiento", clinica, new Consulta(luna, v1, lunes, LocalTime.of(9, 30), "Revision"), ahora);
+        invalida("Misma mascota y dia en una agenda", clinica, new Consulta(toby, v1, lunes, LocalTime.of(11, 0), "Revision"),ahora);
+
+        Veterinario ajeno = new Veterinario("V99", "Otro", Especialidad.GENERAL);
+        invalida("Veterinario ajeno", clinica, new Consulta(toby, ajeno, martes, LocalTime.of(10, 0), "Revision"), ahora);
+
+        Mascota ajena = new Mascota("M99", "Otra", "Ana", Especie.PERRO, LocalDate.of(2020, 1, 1), 1000);
+        invalida("Mascota ajena", clinica, new Consulta(ajena, v1, martes, LocalTime.of(10, 0), "Revision"), ahora);
     }
 }
