@@ -10,7 +10,7 @@ import java.util.List;
  * solapamientos, consultas entre fechas y validación
  * de la duración de las citas.
  */
-final class Main {
+final class PruebasAgenda {
 
     /**
      * Método principal que ejecuta las pruebas de la agenda.
