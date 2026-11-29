@@ -34,6 +34,8 @@ public class Main {
                         case 6 -> cancelarCita(clinica);
                         case 7 -> atenderCita(clinica);
                         case 8 -> marcarNoPresentada(clinica);
+                        case 9 -> buscarPrimerHueco(clinica);
+                        case 10 -> verHistorial(clinica);
                         case 0 -> IO.println("Terminando el programa");
                         default -> IO.println("Opcion pendiente de implementar");
                     }
@@ -332,6 +334,56 @@ public class Main {
                 fecha, LocalDateTime.now());
 
         IO.println("Cita marcada como no presentada");
+    }
+
+    private static void buscarPrimerHueco(Clinica clinica)
+            throws ArgumentoException {
+
+        Especialidad[] especialidades = Especialidad.values();
+
+        for (int i = 0; i < especialidades.length; i++) {
+            IO.println((i + 1) + ". " + especialidades[i]);
+        }
+
+        int opcion = leerEntero("Especialidad: ", 1, especialidades.length);
+        Especialidad especialidad = especialidades[opcion - 1];
+
+        LocalDate fecha = leerFecha("Fecha");
+        int duracion = leerEntero("Duracion en minutos: ", 1, 660);
+
+        Veterinario v = clinica.veterinarioConPrimerHueco(
+                especialidad, fecha, duracion);
+
+        if (v == null) {
+            IO.println("No hay huecos disponibles");
+        } else {
+            LocalTime hora = v.getAgenda().primerHueco(fecha, duracion);
+
+            IO.println("Veterinario: " + v.getNombre());
+            IO.println("Primer hueco disponible: " + hora);
+        }
+    }
+
+    private static void verHistorial(Clinica clinica)
+            throws ClinicaException {
+
+        Mascota m = leerMascota(clinica);
+        boolean encontrado = false;
+
+        IO.println("Historial clinico de " + m.getId());
+
+        for (CitaVeterinaria cita : clinica.getHistorial()) {
+            if (cita.getMascota().getId().equalsIgnoreCase(m.getId())) {
+                IO.println(cita);
+                IO.println("Resultado: " + cita.getResultado());
+                IO.println("Notas: " + cita.getNotas());
+                encontrado = true;
+            }
+        }
+
+        if (!encontrado) {
+            IO.println("La mascota no tiene historial clinico");
+        }
     }
 }
 
