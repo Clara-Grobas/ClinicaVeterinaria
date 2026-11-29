@@ -176,9 +176,9 @@ public class PruebasGestorFicheros {
         clinica.cancelar("V1", "M002", LocalDate.of(2026, 10, 22), LocalDateTime.of(2026, 10, 21, 9, 0));
 
         LocalDateTime viernes = LocalDateTime.of(2026, 10, 23, 9, 0);
-        clinica.atender("V1", "M001", LocalDate.of(2026, 10, 19), viernes);
-        clinica.atender("V3", "M003", LocalDate.of(2026, 10, 19), viernes);
-        clinica.atender("V2", "M001", LocalDate.of(2026, 10, 20), viernes);
+        clinica.atender("V1", "M001", LocalDate.of(2026, 10, 19), "", viernes);
+        clinica.atender("V3", "M003", LocalDate.of(2026, 10, 19), "", viernes);
+        clinica.atender("V2", "M001", LocalDate.of(2026, 10, 20), "", viernes);
         clinica.noPresentado("V1", "M004", LocalDate.of(2026, 10, 21), viernes);
         return clinica;
     }
