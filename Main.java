@@ -4,6 +4,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.time.LocalTime;
+import java.time.LocalDateTime;
 
 public class Main {
 
@@ -27,6 +29,8 @@ public class Main {
                         case 1 -> verVeterinarios(clinica);
                         case 2 -> verMascotas(clinica);
                         case 3 -> altaMascota(clinica);
+                        case 4 -> verAgenda(clinica);
+                        case 5 -> pedirCita(clinica);
                         case 0 -> IO.println("Terminando el programa");
                         default -> IO.println("Opcion pendiente de implementar");
                     }
@@ -189,6 +193,98 @@ public class Main {
         }
     }
 
+    private static void verAgenda(Clinica clinica)
+            throws ArgumentoException, ClinicaException {
 
+        Veterinario v = leerVeterinario(clinica);
+        LocalDate fecha = leerFecha("Fecha");
+
+        if (!Clinica.abre(fecha)) {
+            IO.println("La clinica esta cerrada ese dia");
+            return;
+        }
+
+        Agenda agenda = v.getAgenda();
+
+        IO.println("Agenda de " + v.getNombre());
+
+        for (Cita cita : agenda.getCitasDel(fecha)) {
+            IO.println(cita);
+        }
+
+        IO.println("Tiempo libre: "
+                + agenda.getTiempoLibre(fecha) + " minutos");
+    }
+
+
+    private static void pedirCita(Clinica clinica)
+            throws ArgumentoException, ClinicaException {
+
+        IO.println("1. Consulta");
+        IO.println("2. Cirugia");
+
+        int tipo = leerEntero("Tipo de cita: ", 1, 2);
+
+        Veterinario v = leerVeterinario(clinica);
+        Mascota m = leerMascota(clinica);
+
+        LocalDate fecha = leerFecha("Fecha de la cita");
+        LocalTime inicio = leerHora("Hora de inicio");
+
+        CitaVeterinaria cita;
+
+        if (tipo == 1) {
+            String motivo = IO.readln("Motivo: ");
+            cita = new Consulta(m, v, fecha, inicio, motivo);
+
+        } else {
+            int duracion = leerEntero("Duracion en minutos: ", 30, 240);
+            String intervencion = IO.readln("Intervencion: ");
+
+            cita = new Cirugia(m, v, fecha, inicio,
+                    duracion, intervencion);
+        }
+
+        clinica.programar(cita, LocalDateTime.now());
+
+        IO.println("Cita programada correctamente");
+    }
+
+    private static Veterinario leerVeterinario(Clinica clinica)
+            throws ClinicaException {
+
+        String codigo = IO.readln("Codigo del veterinario: ");
+        Veterinario v = clinica.buscarVeterinario(codigo);
+
+        if (v == null) {
+            throw new ClinicaException("Veterinario no encontrado");
+        }
+
+        return v;
+    }
+
+    private static Mascota leerMascota(Clinica clinica)
+            throws ClinicaException {
+
+        String id = IO.readln("Identificador de la mascota: ");
+        Mascota m = clinica.buscarMascota(id);
+
+        if (m == null) {
+            throw new ClinicaException("Mascota no encontrada");
+        }
+
+        return m;
+    }
+
+    private static LocalTime leerHora(String mensaje) {
+        while (true) {
+            try {
+                return LocalTime.parse(
+                        IO.readln(mensaje + " (HH:MM): "));
+            } catch (DateTimeParseException e) {
+                IO.println("Hora no valida");
+            }
+        }
+    }
 }
 
