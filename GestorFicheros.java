@@ -125,6 +125,7 @@ public class GestorFicheros {
         porVeterinario(informe, clinica, citas, desde, hasta);
         porTipo(informe, citas);
         porEspecie(informe, citas);
+        mascotaConMasCitas(informe, clinica, citas);
 
         Path padre = fichero.toAbsolutePath().getParent();
         if (padre != null) {
@@ -198,10 +199,35 @@ public class GestorFicheros {
             informe.append(String.format("  %-16s%3d\n", especie.getNombre(), atendidas));
         }
         informe.append("\n");
-    }git add GestorFicheros.java
-    git commit -m "Añade las citas atendidas por tipo y por especie al informe" -m "Muestra el numero e ingresos de consultas y cirugias, y el numero de citas atendidas de perros, gatos y exoticos. Las filas de cada tipo y especie aparecen siempre, aunque valgan cero. Compila sin errores."
-    git push
-
+    }
+    /**
+     * Añade la mascota con mas citas atendidas.
+     * Si hay empate, la primera dada de alta; si no hay citas atendidas, "Ninguna".
+     */
+    private static void mascotaConMasCitas(StringBuilder informe, Clinica clinica,
+                                           ArrayList<CitaVeterinaria> citas) {
+        Mascota mejor = null;
+        int maximo = 0;
+        for (Mascota mascota : clinica.getMascotas()) {
+            int atendidas = 0;
+            for (CitaVeterinaria cita : citas) {
+                if (atendida(cita) && cita.getMascota().getId().equalsIgnoreCase(mascota.getId())) {
+                    atendidas++;
+                }
+            }
+            if (atendidas > maximo) {
+                maximo = atendidas;
+                mejor = mascota;
+            }
+        }
+        informe.append("MASCOTA CON MÁS CITAS ATENDIDAS\n");
+        if (mejor == null) {
+            informe.append("  Ninguna\n");
+        } else {
+            informe.append("  ").append(mejor).append(": ").append(maximo)
+                    .append(maximo == 1 ? " cita" : " citas").append("\n");
+        }
+    }
     // ---------------- Metodos privados auxiliares ----------------
 
     /** Convierte unos minutos en el formato "3 h 15 min" */
