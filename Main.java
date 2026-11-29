@@ -12,13 +12,59 @@ public class Main {
     public static void main(String[] args) {
         try {
             Clinica clinica = inicializarClinica();
-
             IO.println("Bienvenido a " + clinica.getNombre());
-            IO.println("Veterinarios: " + clinica.getVeterinarios().size());
-            IO.println("Mascotas: " + clinica.getMascotas().size());
+
+            final int FIN = 0;
+            int opcion;
+
+            do {
+                menu();
+                opcion = leerEntero("Opcion: ", 0, 11);
+
+                switch (opcion) {
+                    case 0 -> IO.println("Terminando el programa");
+                    default -> IO.println("Opcion pendiente de implementar");
+                }
+
+            } while (opcion != FIN);
 
         } catch (ArgumentoException | ClinicaException e) {
             IO.println("Error: " + e.getMessage());
+        }
+    }
+
+    private static void menu() {
+        IO.println("\n--- CLINICA VETERINARIA ---");
+        IO.println("1. Ver veterinarios");
+        IO.println("2. Ver mascotas");
+        IO.println("3. Dar de alta una mascota");
+        IO.println("4. Ver la agenda de un veterinario");
+        IO.println("5. Pedir cita");
+        IO.println("6. Cancelar una cita");
+        IO.println("7. Atender una cita");
+        IO.println("8. Marcar como no presentada");
+        IO.println("9. Buscar el primer hueco");
+        IO.println("10. Ver el historial clinico");
+        IO.println("11. Informe de actividad");
+        IO.println("0. Guardar y salir");
+    }
+
+    private static int leerEntero(String mensaje, int min, int max) {
+        int numero;
+
+        while (true) {
+            try {
+                numero = Integer.parseInt(IO.readln(mensaje));
+
+                if (numero >= min && numero <= max) {
+                    return numero;
+                }
+
+                IO.println("Numero fuera del rango permitido");
+
+            } catch (NumberFormatException e) {
+                IO.println("Debes introducir un numero entero");
+            }
         }
     }
 
