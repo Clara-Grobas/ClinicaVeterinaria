@@ -31,6 +31,9 @@ public class Main {
                         case 3 -> altaMascota(clinica);
                         case 4 -> verAgenda(clinica);
                         case 5 -> pedirCita(clinica);
+                        case 6 -> cancelarCita(clinica);
+                        case 7 -> atenderCita(clinica);
+                        case 8 -> marcarNoPresentada(clinica);
                         case 0 -> IO.println("Terminando el programa");
                         default -> IO.println("Opcion pendiente de implementar");
                     }
@@ -286,5 +289,51 @@ public class Main {
             }
         }
     }
+
+    private static void cancelarCita(Clinica clinica)
+            throws ArgumentoException, ClinicaException {
+
+        Veterinario v = leerVeterinario(clinica);
+        Mascota m = leerMascota(clinica);
+        LocalDate fecha = leerFecha("Fecha de la cita");
+
+        clinica.cancelar(v.getCodigo(), m.getId(),
+                fecha, LocalDateTime.now());
+
+        IO.println("Cita cancelada correctamente");
+    }
+
+    private static void atenderCita(Clinica clinica)
+            throws ArgumentoException, ClinicaException {
+
+        Veterinario v = leerVeterinario(clinica);
+        Mascota m = leerMascota(clinica);
+        LocalDate fecha = leerFecha("Fecha de la cita");
+
+        String notas = IO.readln("Notas de la consulta: ");
+
+        CitaVeterinaria cita = clinica.atender(
+                v.getCodigo(), m.getId(),
+                fecha, notas, LocalDateTime.now());
+
+        IO.println("Cita atendida correctamente");
+        IO.println(cita);
+        IO.println("Importe: " + Clinica.euros(cita.precio()));
+    }
+
+    private static void marcarNoPresentada(Clinica clinica)
+            throws ArgumentoException, ClinicaException {
+
+        Veterinario v = leerVeterinario(clinica);
+        Mascota m = leerMascota(clinica);
+        LocalDate fecha = leerFecha("Fecha de la cita");
+
+        clinica.noPresentado(v.getCodigo(), m.getId(),
+                fecha, LocalDateTime.now());
+
+        IO.println("Cita marcada como no presentada");
+    }
 }
+
+
 
